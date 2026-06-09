@@ -1,0 +1,369 @@
+﻿@using SolicitudRepuestos_Taller.Models;
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "ReporteConsumoRepuestosPeriodo";
+}
+
+
+@Html.DevExpress().GetStyleSheets(new StyleSheet { ExtensionSuite = ExtensionSuite.GridView })
+
+@Html.DevExpress().GetScripts(new Script { ExtensionSuite = ExtensionSuite.GridView })
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+
+
+    #perfilTools {
+        position: fixed;
+        top: 5px;
+        right: 350px;
+        gap: 10px;
+        background-color: rgba(255, 255, 255);
+        padding: 8px 12px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        z-index: 2001;
+    }
+
+    .dxgvCSD {
+        height: calc(100vh - 500px) !important;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body">
+            <form class="row g-3 justify-content-center align-items-center">
+
+                <!-- Centro Operativo -->
+                <div class="col-md-3">
+                    <label for="selectCentroOpe" class="form-label fw-semibold">Tienda</label>
+                    <select class="form-select" id="selectCentroOpe">
+                        <option value="">Seleccione Tienda</option>
+                    </select>
+                </div>
+
+                <!-- Fecha inicio -->
+                <div class="col-md-2" id="bloqueFechaInicio">
+                    <label for="fechaInicio" class="form-label fw-semibold">Fecha inicio</label>
+                    <input type="date" class="form-control" id="fechaInicio" max="">
+                </div>
+
+                <!-- Fecha fin -->
+                <div class="col-md-2" id="bloqueFechaFin">
+                    <label for="fechaFin" class="form-label fw-semibold">Fecha fin</label>
+                    <input type="date" class="form-control" id="fechaFin" max="">
+                </div>
+
+
+                <!-- Botón   style="max-height: calc(100vh - 250px); min-height: calc(100vh - 250px); height: calc(100vh - 250px);" -->
+                <div class="col-md-1 d-grid">
+                    <button type="button" class="btn btn-primary" onclick="consultarVentas()">Consultar</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="p-6 bg-gray-100">
+        <div class=" rounded-2xl shadow-lg bg-white">
+            <form id="GF2" method="post">
+                <div id="grid-container">
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @*<div id="perfilTools" class="align-items-center gap-2" style="display: none !important;">
+        <select id="selectPerfil" class="form-select form-select-sm" style="width: 350px;">
+            <option selected disabled>Seleccionar perfil...</option>
+        </select>
+
+        <button id="btnGuardarPerfil" class="btn btn-sm btn-primary" title="Guardar perfil actual">
+            <i class="fas fa-save"></i>
+        </button>
+
+        <button id="btnActualizarPerfil" class="btn btn-sm btn-warning" title="Actualizar perfil seleccionado">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+
+        <div class="form-check form-switch d-flex align-items-center ms-2">
+            <input class="form-check-input" type="checkbox" id="switchVerPerfiles" />
+            <label class="form-check-label ms-1" for="switchVerPerfiles" style="font-size: 12px;">Ver todos</label>
+        </di*@<!--v>-->
+    @*</div>*@
+
+    <div id="loadingOverlay" class="d-none position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex justify-content-center align-items-center" style="z-index: 2000;">
+        <div class="text-center">
+            <div class="spinner-border text-light" style="width: 3rem; height: 3rem;" role="status"></div>
+            <div class="text-white fw-bold mt-2">Cargando datos, por favor espere...</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+
+        function consultarVentas() {
+
+            //const el = document.getElementById("perfilTools");
+            //if (el) el.style.display = "none";
+
+            const centroOpe = $("#selectCentroOpe").val();
+            const fechaInicio = $("#fechaInicio").val();
+            const fechaFin = $("#fechaFin").val();
+
+            if (!fechaInicio || !fechaFin) {
+                Swal.fire('Validación', 'Debe seleccionar el rango de fechas.', 'warning');
+                return;
+            }
+
+            if (new Date(fechaFin) < new Date(fechaInicio)) {
+                Swal.fire('Validación', 'La fecha fin no puede ser menor a la fecha inicio.', 'warning');
+                return;
+            }
+
+            mostrarCargando();
+
+            $.ajax({
+                url: '@Url.Action("ReporteConsolidado", "ReporteConsolidado")',
+                type: 'GET',
+                data: {
+                    centroOpe: centroOpe,
+                    fechaInicio: fechaInicio,
+                    fechaFin: fechaFin,
+                },
+                success: function (response) {
+                    if (response.estado === "OK") {
+
+                        document.cookie = "GV2=; max-age=0; path=/;";
+
+                        // Recargar el grid
+                        $.ajax({
+                            url: '/GridV/GVP2ñ',
+                            type: 'GET',
+                            success: function (viewHtml) {
+                                /*cargarPerfilesPorGV();*/
+                                $("#grid-container").html(viewHtml);
+                            },
+                            error: function () {
+                                Swal.fire("Error", "No se pudo cargar la vista del grid.", "error");
+                            }
+                        });
+                    } else {
+                        Swal.fire('Información', 'No se encontraron datos para la tienda seleccionada.', 'info');
+                    }
+                },
+                error: function () {
+                    ocultarCargando();
+                    Swal.fire('Error', 'Ocurrió un error de comunicación con el servidor.', 'error');
+                },
+                complete: function () {
+                    ocultarCargando();
+                    /*document.getElementById("perfilTools").style.display = "flex";*/
+                }
+            });
+        }
+
+        function mostrarCargando() {
+            $("#loadingOverlay").removeClass("d-none");
+        }
+
+        function ocultarCargando() {
+            $("#loadingOverlay").addClass("d-none");
+        }
+
+        function setDisplay(id, display) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = display;
+        }
+
+        setDisplay("perfilTools", "none");
+
+        const el = document.getElementById("perfilTools");
+        if (el) el.style.display = "flex"; // o "block"
+
+
+        //document.getElementById("switchVerPerfiles").addEventListener("change", () => {
+        //    cargarPerfilesPorGV();
+        //});
+
+        //document.getElementById('selectPerfil').addEventListener('change', function () {
+        //    const valorSeleccionado = this.value;
+
+        //    if (!valorSeleccionado) {
+        //        document.cookie = `GV1=; max-age=0; path=/;`;
+        //    } else {
+        //        document.cookie = `GV1=${valorSeleccionado}; path=/;`;
+        //    }
+
+        //    $.ajax({
+        //        url: `/GridV/GVP1`,
+        //        type: 'GET',
+        //        success: function (html) {
+        //            $("#grid-container").html(html);
+        //        },
+        //        error: function () {
+        //            Swal.fire("Error", "No se pudo actualizar el grid.", "error");
+        //        }
+        //    });
+        //});
+
+        //document.getElementById('btnGuardarPerfil').addEventListener('click', () => {
+
+        //    const cookie = document.cookie
+        //        .split("; ")
+        //        .find(row => row.startsWith("GV1="));
+
+        //    if (!cookie) {
+        //        Swal.fire("Sin configuración", `Realiza alguna configuración o agrupación a la tabla antes de intentar guardar el perfil.`, "warning");
+        //        return;
+        //    }
+
+        //    const cookieValue = cookie.split("=")[1];
+
+        //    Swal.fire({
+        //        title: "Guardar perfil",
+        //        input: "text",
+        //        inputLabel: "Nombre del perfil",
+        //        inputPlaceholder: "Ej. Informe especial cedi",
+        //        showCancelButton: true,
+        //        confirmButtonText: "Guardar",
+        //        cancelButtonText: "Cancelar",
+        //        inputValidator: (value) => {
+        //            if (!value) {
+        //                return "Debes ingresar un nombre para el perfil.";
+        //            }
+        //        }
+        //    }).then((result) => {
+        //        if (result.isConfirmed) {
+        //            const nombrePerfil = result.value;
+
+        //            // Enviar por AJAX
+        //            $.ajax({
+        //                url: '/Reportes/GuardarPerfil',
+        //                type: 'POST',
+        //                contentType: 'application/json',
+        //                data: JSON.stringify({
+        //                    nombre: nombrePerfil,
+        //                    gridKey: "GV1",
+        //                    valor: cookieValue
+        //                }),
+        //                success: function (response) {
+        //                    if (response.success) {
+        //                        Swal.fire("Éxito", "Perfil guardado correctamente.", "success");
+
+        //                        // Recargar perfiles y seleccionar el guardado
+        //                        cargarPerfilesPorGV(response.nombreCompleto);
+        //                    } else {
+        //                        Swal.fire("Error", response.message || "No se pudo guardar el perfil.", "error");
+        //                    }
+        //                },
+        //                error: function () {
+        //                    Swal.fire("Error", "Error al guardar el perfil. Intenta nuevamente.", "error");
+        //                }
+        //            });
+        //        }
+        //    });
+        //});
+
+        //document.getElementById('btnActualizarPerfil').addEventListener('click', () => {
+
+        //    const select = document.getElementById('selectPerfil');
+        //    const selectedOption = select.options[select.selectedIndex];
+
+        //    if (!selectedOption || !selectedOption.text || !selectedOption.value) {
+        //        Swal.fire("Aviso", "Selecciona un perfil para actualizar.", "info");
+        //        return;
+        //    }
+
+        //    const nombrePerfil = selectedOption.text;
+        //    const cookieValue = document.cookie
+        //        .split("; ")
+        //        .find(row => row.startsWith("GV2="));
+
+        //    if (!cookieValue) {
+        //        Swal.fire("Aviso", "No se encontró una cookie activa para actualizar.", "warning");
+        //        return;
+        //    }
+
+        //    const valorCookie = cookieValue.split("=")[1];
+
+        //    // Confirmación
+        //    Swal.fire({
+        //        icon: "question",
+        //        title: "¿Actualizar perfil?",
+        //        text: `¿Deseas sobrescribir la configuración del perfil "${nombrePerfil}"?`,
+        //        showCancelButton: true,
+        //        confirmButtonText: "Actualizar",
+        //        cancelButtonText: "Cancelar"
+        //    }).then(result => {
+        //        if (result.isConfirmed) {
+        //            // AJAX
+        //            $.ajax({
+        //                url: '/Reportes/ActualizarPerfil',
+        //                type: 'POST',
+        //                contentType: 'application/json',
+        //                data: JSON.stringify({
+        //                    nombre: nombrePerfil,
+        //                    gridKey: "GV1",
+        //                    valor: valorCookie
+        //                }),
+        //                success: function (res) {
+        //                    if (res.success) {
+        //                        Swal.fire("Actualizado", "Perfil actualizado correctamente.", "success");
+        //                        cargarPerfilesPorGV(nombrePerfil);
+        //                    } else {
+        //                        Swal.fire("Error", res.message || "No se pudo actualizar el perfil.", "error");
+        //                    }
+        //                },
+        //                error: function () {
+        //                    Swal.fire("Error", "Error de conexión al actualizar.", "error");
+        //                }
+        //            });
+        //        }
+        //    });
+        //});
+
+        //function cargarPerfilesPorGV(seleccionar = null) {
+
+        //    const verTodos = document.getElementById("switchVerPerfiles").checked;
+
+        //    $.ajax({
+        //        url: '/Reportes/ListarPerfiles',
+        //        type: 'POST',
+        //        contentType: 'application/json',
+        //        data: JSON.stringify({
+        //            gridKey: "GV1",
+        //            verTodos: verTodos
+        //        }),
+        //        success: function (res) {
+        //            const select = document.getElementById('selectPerfil');
+        //            select.innerHTML = '<option value="">Seleccionar perfil...</option>';
+
+        //            if (res.success && Array.isArray(res.perfiles)) {
+        //                res.perfiles.forEach(perfil => {
+        //                    const option = document.createElement('option');
+        //                    option.value = perfil.Valor;       // valorCookie
+        //                    option.textContent = perfil.Nombre; // nombre visible
+        //                    if (perfil.Nombre === seleccionar) {
+        //                        option.selected = true;
+        //                    }
+        //                    select.appendChild(option);
+        //                });
+        //            }
+        //        }
+        //    });
+        //}
+
+    </script>
+
+}
+

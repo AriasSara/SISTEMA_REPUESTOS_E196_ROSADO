@@ -1,0 +1,877 @@
+﻿
+@{
+    ViewBag.Title = "SolicitudRepuestos";
+}
+@model SolicitudRepuestos_Taller.Models.SolicitudRepuestosVM
+
+<style>
+    /* Ajustes suaves para móvil */
+    .sr-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: .5px;
+    }
+
+    .logo-box {
+        border: 1px solid #dee2e6;
+        border-radius: .5rem;
+        padding: .5rem;
+        text-align: center;
+    }
+
+    .section-card {
+        border-radius: .75rem;
+    }
+
+    .btn-wrap .btn {
+        margin: .25rem;
+    }
+
+    .titulo-repuestos {
+        font-size: 2.6rem; /* ⬅️ un poco más pequeño */
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    /* Tablets */
+    @@media (max-width: 992px) {
+        .titulo-repuestos {
+            font-size: 2.2rem;
+        }
+    }
+
+    /* Móviles */
+    @@media (max-width: 576px) {
+        .titulo-repuestos {
+            font-size: 1.6rem;
+        }
+    }
+
+    /* Oculta los selects buscables hasta que Select2 los convierta */
+    .select2-init-pending {
+        visibility: hidden; /* no se ve, pero mantiene el espacio */
+    }
+
+    .tabla-repuestos-scroll {
+        max-height: 320px; /* ~5–6 filas, ajusta a gusto */
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: .5rem;
+    }
+
+        .tabla-repuestos-scroll thead th {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 2;
+        }
+
+    .titulo-repuestos {
+        font-size: 2.3rem; /* probá 1.5 – 1.8 */
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+</style>
+
+@{
+    var usuario = Session["Usuario"]?.ToString() ?? "";
+    var email = Session["Correo"]?.ToString() ?? "";
+    var nombre = Session["Nombre"]?.ToString() ?? "";
+    var rol = Session["Rol"]?.ToString() ?? "";
+    var co = Session["Co"]?.ToString() ?? "";
+    var cedula = Session["Cedula"]?.ToString() ?? "";
+}
+
+<div class="container-fluid py-3">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-9">
+
+            <!-- ENCABEZADO -->
+            <div class="card section-card mb-3">
+                <div class="card-body">
+
+                    <div class="row align-items-center g-2">
+
+                        <!-- Logo Aliar -->
+                        <div class="col-6 col-md-2 text-start">
+                            <img src="https://imagenescorporativas.aliar.com.co/logos/LOGO_ALIAR.JPEG"
+                                 class="img-fluid"
+                                 style="max-height:100px;" />
+                        </div>
+
+                        <!-- Logo Fazenda -->
+                        <div class="col-6 col-md-3 text-end order-md-3">
+                            <img src="https://imagenescorporativas.aliar.com.co/logos/LOGO_FAZENDA.PNG"
+                                 class="img-fluid"
+                                 style="max-height:100px;" />
+                        </div>
+
+                        <!-- Título -->
+                        <div class="col-12 col-md-7 text-center order-md-2">
+                            <h1 class="titulo-repuestos m-0">SOLICITUD DE REPUESTOS</h1>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-1" />
+
+                    <!-- DATOS GENERALES -->
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-md-10 col-lg-8">
+                            <div class="row g-2 text-center">
+
+                                <div class="col-6">
+                                    <label class="fw-bold d-block mb-1">CO</label>
+                                    <input type="text" class="form-control text-center" id="txtCo" value="@co" readonly />
+                                </div>
+
+                                <div class="col-6">
+                                    <label class="fw-bold d-block mb-1">Fecha Creación</label>
+                                    <input type="text" class="form-control text-center" id="txtFecha"
+                                           value="@DateTime.Now.ToString("yyyy-MM-dd")" readonly />
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
+                    @*<div class="col-12 col-sm-6 col-lg-4">
+                    <label class="form-label mb-1">N° Pedido</label>
+                    <input type="text" class="form-control" value="@Model.NumeroPedido" readonly/>
+                </div>*@
+
+
+                    <div class="row align-items-center g-1">
+                        <div class="col-12">
+                            <span class="fw-bold text-secondary">Técnico</span>
+                            <hr class="mt-1 mb-2">
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-lg-3 offset-lg-1">
+                            <label class="form-label mb-1">Cédula</label>
+                            <input type="text" class="form-control" id="txtCedula" value="@cedula" readonly />
+                        </div>
+
+                        <div class="col-12 col-lg-7">
+                            <label class="form-label mb-1">Nombre</label>
+                            <input type="text" class="form-control" id="txtNombre" value="@nombre" readonly />
+                        </div>
+                    </div>
+
+
+                    <div class="row align-items-center g-1">
+
+                        <div class="col-12">
+                            <span class="fw-bold text-secondary">Supervisor</span>
+                            <hr class="mt-1 mb-2">
+                        </div>
+
+
+                        <div class="col-12 col-lg-10 offset-lg-1">
+                            <select class="select-buscable select2-init-pending" name="cboSupervisor" id="cboSupervisor">
+                                <option value="">SELECCIONE...</option>
+
+                                @foreach (var s in Model.Supervisor)
+                                {
+                                    <option value="@s.Cedula" @(s.Cedula == Model.SistemaSeleccionado ? "selected" : "")>
+                                        @s.Nombre
+                                    </option>
+                                }
+                            </select>
+
+                        </div>
+                    </div>
+
+
+
+                    <div class="row align-items-center g-1">
+
+                        <div class="col-12">
+                            <span class="fw-bold text-secondary">Maquina</span>
+                            <hr class="mt-1 mb-2">
+                        </div>
+
+                        <div class="col-12 col-sm-8 col-lg-3 offset-lg-1">
+                            <label class="form-label mb-1">Área</label>
+
+                            <select class="select-buscable select2-init-pending" name="cboArea" id="cboArea">
+                                <option value="">SELECCIONE...</option>
+
+                                @if (Model?.Areas != null)
+                                {
+                                    foreach (var area in Model.Areas)
+                                    {
+                                        <option value="@area">@area</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        @*<div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label mb-1">Máquina Código</label>
+                        <input type="text" class="form-control" />
+                    </div>*@
+
+                        <div class="col-12 col-lg-7">
+                            <label class="form-label mb-1">Descripción</label>
+                            <select class="select-buscable select2-init-pending" name="cboMaquina" id="cboMaquina">
+                                <option value="">SELECCIONE...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    @*<div class="row align-items-center g-1">
+
+                        <div class="col-12">
+                            <span class="fw-bold text-secondary">Sistema</span>
+                            <hr class="mt-1 mb-2">
+                        </div>
+
+
+                        <div class="col-12 col-lg-10 offset-lg-1">
+                            <select class="select-buscable select2-init-pending" name="cboSistema" id="cboSistema">
+                                <option value="">SELECCIONE...</option>
+
+                                @foreach (var s in Model.Sistema)
+                                {
+                                    <option value="@s.Codigo" @(s.Codigo == Model.SistemaSeleccionado ? "selected" : "")>
+                                        @s.Nombre
+                                    </option>
+                                }
+                            </select>
+
+                        </div>
+                    </div>*@
+
+
+                    <div class="col-12">
+                        <span class="fw-bold text-secondary">Observación</span>
+                        <hr class="mt-1 mb-2">
+                        <div class="col-12 col-lg-10 offset-lg-1">
+
+                            <textarea class="form-control" rows="4" id="txtObservacion"></textarea>
+                        </div>
+
+
+
+                    </div>
+
+
+                </div>
+            </div>
+
+            <!-- PESTAÑAS -->
+            <div class="card section-card mt-3">
+                <div class="card-body">
+                    <div class="col-12">
+                        <span class="fw-bold text-secondary">Repuestos</span>
+                        <hr class="mt-1 mb-2">
+                    </div>
+
+                    <!-- NAV TABS -->
+                    <ul class="nav nav-tabs" id="tabsMateriales" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-sap"
+                                    data-bs-toggle="tab" data-bs-target="#pane-sap"
+                                    type="button" role="tab"
+                                    aria-controls="pane-sap" aria-selected="true">
+                                REP SAP
+                            </button>
+                        </li>
+
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-nuevo"
+                                    data-bs-toggle="tab" data-bs-target="#pane-nuevo"
+                                    type="button" role="tab"
+                                    aria-controls="pane-nuevo" aria-selected="false">
+                                REP NUEVO
+                            </button>
+                        </li>
+                    </ul>
+
+
+                    <!-- CONTENT -->
+                    <div class="tab-content pt-3" id="tabsMaterialesContent">
+
+                        <!-- ===================== TAB SAP ===================== -->
+                        <div class="tab-pane fade show active" id="pane-sap" role="tabpanel" aria-labelledby="tab-sap">
+
+                            <div class="d-flex justify-content-end mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        onclick="agregarFila('tblSap')">
+                                    + Agregar fila
+                                </button>
+                            </div>
+
+                            <div class="table-responsive">
+                                <div class="tabla-repuestos-scroll">
+                                    <table class="table table-bordered mb-0 align-middle" id="tblSap">
+                                        <thead class="text-center">
+                                            <tr>
+                                                <th style="min-width:240px;">REPUESTO</th>
+                                                <th style="min-width:60px;">UM</th>
+                                                <th style="min-width:110px;">SISTEMA</th>
+                                                <th style="min-width:110px;">CANTIDAD</th>
+                                                <th style="min-width:80px;">ACCIÓN</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <select class="form-select form-select-sm select-buscable select2-init-pending repuesto-sap"
+                                                            name="Sap[0].Codigo"
+                                                            data-tab="sap">
+                                                        <option value="">Seleccione...</option>
+                                                        @foreach (var r in Model.RepuestosSap)
+                                                        {
+                                                            <option value="@r.Codigo" data-um="@r.Um">@r.Nombre</option>
+                                                        }
+                                                    </select>
+                                                </td>
+                                                <td><input class="form-control form-control-sm um-inputsap" name="Sap[0].UM" readonly /></td>
+                                                <td>
+                                                    <select class="form-select form-select-sm select-buscable select2-init-pending sistema"
+                                                            name="Sap[0].Sistema"
+                                                            data-tab="sap">
+                                                        <option value="">Seleccione...</option>
+                                                        @foreach (var sistemas in Model.Sistema)
+                                                        {
+                                                            <option value="@sistemas.Codigo">@sistemas.Nombre</option>
+                                                        }
+                                                    </select>
+                                                </td>
+                                                <td><input class="form-control form-control-sm" name="Sap[0].Cant" type="number" min="1" step="1" /></td>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                                            onclick="eliminarFila(this, 'tblSap')">
+                                                        X
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===================== TAB NUEVO ===================== -->
+                        <div class="tab-pane fade" id="pane-nuevo" role="tabpanel" aria-labelledby="tab-nuevo">
+
+                            <div class="d-flex justify-content-end mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        onclick="agregarFila('tblNuevo')">
+                                    + Agregar fila
+                                </button>
+                            </div>
+
+                            <div class="table-responsive">
+                                <div class="tabla-repuestos-scroll">
+                                    <table class="table table-bordered mb-0 align-middle" id="tblNuevo">
+                                        <thead class="text-center">
+                                            <tr>
+                                                <th style="min-width:240px;">REPUESTO</th>
+                                                <th style="min-width:90px;">UM</th>
+                                                <th style="min-width:110px;">SISTEMA</th>
+                                                <th style="min-width:110px;">CANTIDAD</th>
+                                                <th style="min-width:80px;">ACC</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <select class="form-select form-select-sm select-buscable select2-init-pending repuesto-nuevo"
+                                                            name="Nuevo[0].Codigo"
+                                                            data-tab="nuevo">
+                                                        <option value="">Seleccione...</option>
+                                                        @foreach (var r in Model.RepuestosNuevo)
+                                                        {
+                                                            <option value="@r.Codigo" data-um="@r.Um">@r.Nombre</option>
+                                                        }
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm select-buscable select2-init-pending um-input"
+                                                            name="Nuevo[0].UM"
+                                                            data-tab="nuevo">
+                                                        <option value="">Seleccione...</option>
+                                                        @foreach (var um in Model.Um)
+                                                        {
+                                                            <option value="@um">@um</option>
+                                                        }
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm select-buscable select2-init-pending sistema"
+                                                            name="Nuevo[0].Sistema"
+                                                            data-tab="sap">
+                                                        <option value="">Seleccione...</option>
+                                                        @foreach (var sistemas in Model.Sistema)
+                                                        {
+                                                            <option value="@sistemas.Codigo">@sistemas.Nombre</option>
+                                                        }
+                                                    </select>
+                                                </td>
+                                                <td><input class="form-control form-control-sm" name="Nuevo[0].Cant" type="number" min="1" step="1" /></td>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                                            onclick="eliminarFila(this, 'tblNuevo')">
+                                                        X
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="card section-card mt-3">
+                <div class="card-body">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-sm-6 col-md-auto text-center">
+                            <button class="btn btn-success px-5" id="btnEnviar">
+                                ENVIAR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script>
+
+        function agregarFila(idTabla) {
+            const tbody = document.getElementById(idTabla).querySelector('tbody');
+            const index = tbody.rows.length;
+            const isSap = (idTabla === 'tblSap');
+            const pref = isSap ? 'Sap' : 'Nuevo';
+            const options = isSap ? optionsSap : optionsNuevo;
+            const umTd = isSap
+                ? `<td>
+                    <input class="form-control form-control-sm um-inputsap"
+                    name="${pref}[${index}].UM" readonly />
+                    </td>`
+                : `<td>
+                    <select class="form-select form-select-sm select-buscable um-input"
+                    name="${pref}[${index}].UM">
+                    <option value="">Seleccione...</option>
+                    ${optionsNuevoUm}
+                    </select>
+                   </td>`;
+
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <select class="form-select form-select-sm select-buscable ${isSap ? 'repuesto-sap' : 'repuesto-nuevo'}"
+                    name="${pref}[${index}].Codigo">
+                    <option value="">Seleccione...</option>
+                    ${options}
+                    </select>
+                </td>
+                ${umTd}
+                <td>
+                    <select class="form-select form-select-sm select-buscable sistema"
+                    name="${pref}[${index}].Sistema">
+                    <option value="">Seleccione...</option>
+                    ${optionsNuevoSistema}
+                    </select>
+                </td>
+                    <td><input class="form-control form-control-sm" name="${pref}[${index}].Cant" type="number" min="1" step="1" /></td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                onclick="eliminarFila(this, '${idTabla}')">X</button>
+                    </td>
+                `;
+            tbody.prepend(tr);
+
+            // Inicializar select2 solo en la nueva fila
+            initRepuestosSelect2(tr);
+            initSelect2Nuevo();
+
+            tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        const filaCounters = {}; // global
+
+        function getNextIndex(idTabla) {
+            filaCounters[idTabla] = (filaCounters[idTabla] ?? 0) + 1;
+            return filaCounters[idTabla] - 1;
+        }
+
+
+        function eliminarFila(btn, idTabla) {
+            const tbody = document.getElementById(idTabla).getElementsByTagName('tbody')[0];
+            if (tbody.rows.length <= 1) return; // siempre deja al menos 1 fila
+
+            btn.closest('tr').remove();
+            reindexTabla(idTabla);
+        }
+
+        function reindexTabla(idTabla) {
+            const tbody = document.getElementById(idTabla).getElementsByTagName('tbody')[0];
+            const pref = (idTabla === 'tblSap') ? 'Sap' : 'Nuevo';
+
+            [...tbody.rows].forEach((row, i) => {
+                row.querySelectorAll('input').forEach(inp => {
+                    inp.name = inp.name.replace(new RegExp(`${pref}\\[\\d+\\]`), `${pref}[${i}]`);
+                });
+            });
+        }
+
+        function initRepuestosSelect2(ctx) {
+            $(ctx).find('.select-buscable').select2({
+                theme: 'bootstrap-5',
+                placeholder: 'Seleccione...',
+                allowClear: true,
+                width: '100%',
+                dropdownParent: $(ctx).closest('.card')
+            });
+
+            $(ctx).find('.repuesto-sap')
+                .off('change.repuesto')
+                .on('change.repuesto', function () {
+                    const um = $(this).find(':selected').data('um') || '';
+                    $(this).closest('tr').find('.um-inputsap').val(um);
+                });
+        }
+
+        $(function () {
+            initRepuestosSelect2(document);
+        });
+
+        const optionsSap = `@Html.Raw(string.Join("", Model.RepuestosSap.Select(r =>
+                $"<option value='{r.Codigo}' data-um='{r.Um}'>{HttpUtility.HtmlEncode(r.Nombre)}</option>"
+                )))`;
+
+        const optionsNuevo = `@Html.Raw(string.Join("", Model.RepuestosNuevo.Select(r =>
+                $"<option value='{r.Codigo}' data-um='{r.Um}'>{HttpUtility.HtmlEncode(r.Nombre)}</option>"
+                )))`;
+
+        const optionsSAPUm = `@Html.Raw(string.Join("", Model.Um.Select(um =>
+                $"<option value='{um}'>{HttpUtility.HtmlEncode(um)}</option>"
+        )))`;
+
+        const optionsNuevoUm = `@Html.Raw(string.Join("", Model.Um.Select(um =>
+        $"<option value='{um}'>{HttpUtility.HtmlEncode(um)}</option>"
+        )))`;
+
+        const optionsNuevoSistema = `@Html.Raw(string.Join("", Model.Sistema.Select(sistema =>
+        $"<option value='{sistema.Codigo}'>{HttpUtility.HtmlEncode(sistema.Nombre)}</option>"
+        )))`;
+
+
+        //BUSCABLE DE LOS COMBOS
+        $(function () {
+            $('.select-buscable').select2({
+                theme: 'bootstrap-5',
+                placeholder: 'Seleccione...',
+                allowClear: true,
+                width: '100%'
+            });
+
+            //FUNCION PARA LLENAR EL COMBO DE MAQUINAS
+            $('#cboArea').on('change', function () {
+            const area = $(this).val();
+
+            // Reset del combo máquinas
+            $('#cboMaquina').empty().append('<option value="">Seleccione...</option>').trigger('change');
+
+            if (!area) return;
+
+            $.ajax({
+                url: '@Url.Action("GetMaquinasPorArea", "SolicitudRepuestos")',
+                type: 'GET',
+                data: { area: area },
+                success: function (data) {
+                    // data = [{Codigo:"", Nombre:""}...]
+
+                    data.forEach(function (m) {
+                        $('#cboMaquina').append(
+                            new Option(m.Nombre, m.Codigo, false, false)
+                        );
+                    });
+
+                    // refrescar select2
+                    $('#cboMaquina').trigger('change');
+                },
+                error: function () {
+                    Swal.fire('Error', 'No se pudieron cargar las máquinas.', 'error');
+                    }
+                });
+            });
+
+        });
+
+
+        //BOTON ENVIAR
+        $("#btnEnviar").click(function (i) {
+            Enviar();
+        });
+
+        //Funcion para ejecutar el boton Enviar
+        function Enviar() {
+
+            // ====== CABECERA ======
+            var co = $('#txtCo').val().trim();
+            var fecha = $('#txtFecha').val().trim();
+            var cedula = $('#txtCedula').val().trim();
+            var nombre = $('#txtNombre').val().trim();
+            var area = $('#cboArea').val();
+            var maquina = $('#cboMaquina').val();
+            //var sistema = $('#cboSistema').val();
+            var supervisor = $('#cboSupervisor').val();
+            var observacion = $('#txtObservacion').val().trim();
+
+            // ====== VALIDAR CABECERA ======
+            if (!co || !fecha || !cedula || !nombre || !area || !maquina || !observacion || !supervisor) {
+                Swal.fire("Validación", "Debe diligenciar todos los campos de cabecera.", "warning");
+                return;
+            }
+
+            // ====== LEER TABLAS ======
+            var detallesSap = [];
+            var detallesNuevo = [];
+
+            try {
+                detallesSap = leerDetallesSelect2('#tblSap', 'Sap');
+                detallesNuevo = leerDetallesSelect2('#tblNuevo', 'Nuevo');
+            } catch (error) {
+
+                console.error(error);
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'ERROR EN LOS REPUESTOS',
+                    text: error.message || 'OCURRIÓ UN ERROR LEYENDO LOS REPUESTOS.',
+                });
+
+                return; // Detener ejecución
+            }
+
+
+            // ====== VALIDAR DETALLES ======
+            // Debe existir al menos 1 fila válida en SAP o en NUEVO
+            if (detallesSap.length === 0 && detallesNuevo.length === 0) {
+                Swal.fire("Validación", "Debe agregar al menos un repuesto en SAP o en NUEVO.", "warning");
+                return;
+            }
+
+            // ====== POST ======
+            $.ajax({
+                url: '@Url.Action("CrearPedido", "SolicitudRepuestos")',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                data: JSON.stringify({
+                    co: co, fecha: fecha, cedula: cedula, nombre: nombre, area: area, maquina: maquina,
+                    supervisor: supervisor, observacion: observacion, Sap: detallesSap, Nuevo: detallesNuevo
+                }),
+                success: function (data) {
+                    if (data && data.ok) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'CORRECTO',
+                            html: `NRO SOLICITUD: <strong>${data.consecutivo}</strong>`,
+                            confirmButtonText: 'OK'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                location.reload();
+                            }
+                        });
+                    } else {
+                        Swal.fire("ERROR", (data && data.message) ? data.message : "Error desconocido", "error");
+                    }
+                },
+                error: function (xhr) {
+                    Swal.fire("ERROR", "Ocurrió un error enviando la solicitud.", "error");
+                    console.log(xhr.responseText);
+                }
+            });
+        }
+
+        function leerDetallesSelect2(selectorTabla, pref) {
+            const detalles = [];
+            const esNuevo = (pref === 'Nuevo') ? 1 : 0;
+
+            $(`${selectorTabla} tbody tr`).each(function () {
+
+                const $sel = $(this).find(`select[name^="${pref}["][name$="].Codigo"]`);
+                const val = ($sel.val() || "").trim();
+
+                const $sele = $(this).find(`select[name^="${pref}["][name$="].Sistema"]`);
+                const Sistema = ($sele.val() || "").trim();
+
+                const texto = ($sel.find('option:selected').text() || "").trim();
+                const umInput = ($(this).find(`input[name^="${pref}["][name$="].UM"]`).val() || "").trim();
+                const umData = ($sel.find('option:selected').data('um') || "").toString().trim();
+                const um = umInput || umData;
+
+                const cantTxt = ($(this).find(`input[name^="${pref}["][name$="].Cant"]`).val() || "").trim();
+
+                // fila vacía → ignorar
+                if (!val && !um && !cantTxt) return;
+
+                const cant = parseFloat(cantTxt);
+                if ((!val && !texto) || !cantTxt || !Sistema || isNaN(cant) || cant <= 0) {
+                    throw new Error(`Hay filas incompletas en ${pref}.`);
+                }
+
+                // detectar repuesto manual
+                let codigo = val;
+                let nombre = texto;
+
+                if (!codigo || codigo.startsWith("__NEW__|")) {
+                    codigo = 0; //
+                    nombre = val.replace("__NEW__|", "").trim();
+                }
+
+                detalles.push({
+                    Codigo: codigo,   // null si es manual
+                    Nombre: nombre,
+                    Sistema: Sistema,
+                    UM: um,
+                    Cantidad: cant,
+                    Nuevo: esNuevo    //
+                });
+            });
+
+            return detalles;
+        }
+
+
+
+        function initSelect2Nuevo() {
+            $('.repuesto-nuevo').each(function () {
+
+                // si ya estaba inicializado, destrúyelo
+                if ($(this).hasClass("select2-hidden-accessible")) {
+                    $(this).select2('destroy');
+                }
+
+                $(this).select2({
+                    theme: 'bootstrap-5',
+                    width: '100%',
+                    placeholder: 'Escriba o busque Repuesto',
+                    allowClear: true,
+                    tags: true,               // ✅ permite escribir
+                    selectOnClose: true,
+                    dropdownParent: $(this).closest('.card'),
+
+                    // para que SIEMPRE te muestre "Agregar"
+                    createTag: function (params) {
+                        const term = $.trim(params.term);
+                        if (term === '') return null;
+
+                        return {
+                            id: `__NEW__|${term}`,
+                            text: term,
+                            newTag: true
+                        };
+                    },
+
+                    language: {
+                        noResults: function () {
+                            return "No existe. Presione ENTER para agregar.";
+                        }
+                    }
+                });
+            });
+
+            $('.um-input').each(function () {
+
+                // si ya estaba inicializado, destrúyelo
+                if ($(this).hasClass("select2-hidden-accessible")) {
+                    $(this).select2('destroy');
+                }
+
+                $(this).select2({
+                    theme: 'bootstrap-5',
+                    width: '100%',
+                    placeholder: 'Seleccione',
+                    allowClear: true,
+                    tags: false,               // ✅ permite escribir
+                    selectOnClose: true,
+                    dropdownParent: $(this).closest('.card'),
+
+                    // para que SIEMPRE te muestre "Agregar"
+                    createTag: function (params) {
+                        const term = $.trim(params.term);
+                        if (term === '') return null;
+
+                        return {
+                            id: `__NEW__|${term}`,
+                            text: term,
+                            newTag: true
+                        };
+                    },
+
+                    language: {
+                        noResults: function () {
+                            return "No existe. Presione ENTER para agregar.";
+                        }
+                    }
+                });
+            });
+
+        }
+
+        $(function () {
+            initSelect2Nuevo();
+        });
+
+        $(function () {
+
+            // Inicializa los combos normales
+            $('.select-buscable').select2({
+                theme: 'bootstrap-5',
+                placeholder: 'Seleccione...',
+                allowClear: true,
+                width: '100%'
+            });
+
+            // Mostrar ya cuando Select2 terminó
+            $('.select2-init-pending').removeClass('select2-init-pending');
+        });
+
+        $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
+            $('.select-buscable').each(function () {
+                if ($(this).hasClass('select2-hidden-accessible')) {
+                    $(this).select2('close'); // opcional
+                    $(this).trigger('change.select2'); // recalcula
+                }
+            });
+        });
+
+        //SPINNER GLOBAL
+        $(document).ajaxStart(function () {
+            $('#ajaxSpinner').removeClass('d-none');
+        });
+
+        $(document).ajaxStop(function () {
+            $('#ajaxSpinner').addClass('d-none');
+        });
+
+
+
+</script>
+
+
+
+

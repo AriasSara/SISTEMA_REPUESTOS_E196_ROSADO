@@ -1,0 +1,293 @@
+﻿@model IEnumerable<dynamic>
+
+@Html.DevExpress().GridView(settings =>
+{
+    settings.Name = "GV1";
+    settings.CallbackRouteValues = new { Controller = "GridV", Action = "GVP1" };
+
+    settings.KeyFieldName = "Co";
+
+    settings.Settings.ShowGroupPanel = true;
+    settings.Settings.ShowFilterRow = true;
+    settings.Settings.ShowFooter = true;
+    settings.Settings.ShowGroupFooter = GridViewGroupFooterMode.VisibleIfExpanded;
+    settings.Settings.ShowFilterRowMenu = true;
+    settings.Settings.ShowFilterRow = true;
+
+    settings.SettingsCookies.Enabled = true;
+    //settings.SettingsCookies.StoreControlWidth = true;
+    settings.SettingsCookies.StoreGroupingAndSorting = true;
+    settings.SettingsCookies.StoreColumnsVisiblePosition = true;
+    //settings.SettingsCookies.StoreColumnsWidth = true;
+    settings.SettingsCookies.StoreColumnsHierarchy = true;
+    settings.SettingsCookies.StoreSearchPanelFiltering = true;
+
+    settings.SettingsResizing.ColumnResizeMode = ColumnResizeMode.Control;
+    settings.SettingsResizing.Visualization = ResizingMode.Live;
+
+    settings.SettingsBehavior.AllowSort = true;
+    settings.SettingsBehavior.AllowGroup = true;
+    settings.SettingsBehavior.AllowSelectByRowClick = true;
+    settings.SettingsBehavior.AllowEllipsisInText = true;
+
+    settings.SettingsPager.Visible = true;
+    settings.SettingsPager.PageSize = 100;
+    settings.SettingsPager.PageSizeItemSettings.Visible = true;
+    settings.SettingsPager.PageSizeItemSettings.Items = new string[] { "100", "150", "200" };
+    settings.SettingsPager.ShowDisabledButtons = true;
+    settings.SettingsPager.ShowNumericButtons = false;
+    settings.SettingsPager.Summary.Visible = false;
+    settings.SettingsPager.PageSizeItemSettings.Position = DevExpress.Web.PagerPageSizePosition.Left;
+
+    settings.SettingsLoadingPanel.Mode = GridViewLoadingPanelMode.Default;
+    settings.SettingsLoadingPanel.Text = "Cargando datos...";
+    settings.SettingsLoadingPanel.Enabled = true;
+    settings.SettingsLoadingPanel.ShowImage = true;
+
+    settings.SettingsCustomizationDialog.Enabled = true;
+
+    // Habilitar exportación
+    settings.SettingsExport.ExportedRowType = GridViewExportedRowType.All;
+    settings.SettingsExport.FileName = "Reporte_Consolidadosolicitudes";
+    settings.SettingsExport.PaperKind = System.Drawing.Printing.PaperKind.A4;
+    settings.SettingsExport.EnableClientSideExportAPI = true;
+
+    //Traducciones
+    settings.SettingsText.GroupPanel = "Arrastre una columna aquí para agrupar por ese campo";
+
+    settings.SettingsText.CustomizationDialogSortingPageEmptyDragArea = "Sin ordenamiento aplicado";
+    settings.SettingsText.CustomizationDialogSortingPageListArea = "Columnas a ordenar";
+    settings.SettingsText.CustomizationDialogSortingTab = "Ordenamiento";
+
+    settings.SettingsText.CustomizationDialogGroupingPageEmptyDragArea = "Sin agrupaciones aplicadas";
+    settings.SettingsText.CustomizationDialogGroupingPageListArea = "Columnas a agrupar";
+    settings.SettingsText.CustomizationDialogGroupingTab = "Agrupaciones";
+
+    settings.SettingsText.CustomizationDialogFilteringTab = "Filtros";
+
+    settings.SettingsText.CustomizationDialogColumnChooserTab = "Selector de columnas";
+
+    settings.SettingsText.ToolbarShowCustomizationDialog = "Configuración de tabla";
+
+    settings.SettingsText.ToolbarClearFilter = "Limpiar filtros";
+    settings.SettingsText.ToolbarClearGrouping = "Limpiar agrupaciones";
+    settings.SettingsText.ToolbarClearSorting = "Limpiar ordenamiento";
+    settings.SettingsText.ToolbarRefresh = "Actualizar";
+    settings.SettingsText.ToolbarShowGroupPanel = "Panel de agrupaciones";
+    settings.SettingsText.ToolbarShowSearchPanel = "Panel de busqueda";
+
+    settings.SettingsText.CommandClearFilter = "Limpiar filtro";
+    settings.SettingsText.EmptyDataRow = "No hay datos disponibles";
+    settings.SettingsText.FilterBarCreateFilter = "Crear filtro";
+    settings.SettingsText.FilterBarClear = "Limpiar";
+
+    // Agregar Toolbar con botón de exportación
+    settings.Toolbars.Add(toolbar =>
+    {
+        toolbar.Position = GridToolbarPosition.Top;
+
+        toolbar.SettingsAdaptivity.Enabled = true;
+        toolbar.SettingsAdaptivity.EnableCollapseRootItemsToIcons = true;
+        toolbar.SettingsAdaptivity.EnableCollapseToSideMenu = true;
+
+        toolbar.Items.Add(GridViewToolbarCommand.ExportToXlsx).Text = "Exportar a Excel";
+        toolbar.Items.Add(GridViewToolbarCommand.ExportToCsv).Text = "Exportar a CSV";
+        toolbar.Items.Add(GridViewToolbarCommand.ShowCustomizationDialog).Text = "Configuración de tabla";
+        //toolbar.Items.Add(GridViewToolbarCommand.Refresh).BeginGroup = true;
+        toolbar.Items.Add(GridViewToolbarCommand.ClearGrouping).BeginGroup = true;
+        toolbar.Items.Add(GridViewToolbarCommand.ClearFilter);
+        toolbar.Items.Add(GridViewToolbarCommand.ClearSorting).AdaptivePriority = 1;
+        toolbar.Items.Add(GridViewToolbarCommand.ShowGroupPanel).BeginGroup = true;
+        toolbar.Items.Add(GridViewToolbarCommand.ShowSearchPanel);
+    });
+
+    settings.Width = System.Web.UI.WebControls.Unit.Percentage(100);
+    settings.Height = System.Web.UI.WebControls.Unit.Percentage(100);
+    settings.Settings.HorizontalScrollBarMode = ScrollBarMode.Auto;
+    settings.Settings.VerticalScrollBarMode = ScrollBarMode.Auto;
+
+
+    // ===== DATOS GENERALES =====
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "Co";
+        c.Caption = "CO";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(80);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "DescripcionCO";
+        c.Caption = "CENTRO LOGÍSTICO";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(180);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "TipoDocumento";
+        c.Caption = "TIPO DOC.";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(90);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "NroDocumento";
+        c.Caption = "NRO SOLICITUD";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(120);
+    });
+
+    // ===== FECHA SOLICITUD =====
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "FechaPedido";
+        c.Caption = "FECHA SOLICITUD";
+        c.PropertiesEdit.DisplayFormatString = "dd-MM-yyyy";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(110);
+    });
+
+    // ===== ESTADO =====
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "Estado";
+        c.Caption = "ESTADO";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(80);
+    });
+
+    // ===== ÁREA / MÁQUINA / SISTEMA =====
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "Area";
+        c.Caption = "ÁREA";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(120);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "CodigoMaquina";
+        c.Caption = "COD. MÁQUINA";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(110);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "DescMaquina";
+        c.Caption = "MÁQUINA";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(180);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "CodigoSistema";
+        c.Caption = "COD. SISTEMA";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(110);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "DescSistema";
+        c.Caption = "SISTEMA";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(180);
+    });
+
+    // ===== USUARIOS Y FECHAS =====
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "UsuarioCreacion";
+        c.Caption = "USUARIO CREACIÓN";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(150);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "FechaHoraCreacion";
+        c.Caption = "FECHA CREACIÓN";
+        c.PropertiesEdit.DisplayFormatString = "dd-MM-yyyy HH:mm";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(140);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "UsuarioEdicion";
+        c.Caption = "USUARIO EDICIÓN";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(150);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "FechaHoraEdicion";
+        c.Caption = "FECHA EDICIÓN";
+        c.PropertiesEdit.DisplayFormatString = "dd-MM-yyyy HH:mm";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(140);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "UsuarioEliminacion";
+        c.Caption = "USUARIO ELIMINACIÓN";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(160);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "FechaHoraEliminacion";
+        c.Caption = "FECHA ELIMINACIÓN";
+        c.PropertiesEdit.DisplayFormatString = "dd-MM-yyyy HH:mm";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(150);
+    });
+
+    // ===== OBSERVACIONES =====
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "Observaciones";
+        c.Caption = "OBSERVACIONES";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(220);
+    });
+
+    // ===== CONTADORES DE REPUESTOS =====
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "CantidadRep";
+        c.Caption = "TOTAL REPUESTOS";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(110);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "CantidadRepAprobados";
+        c.Caption = "APROBADOS";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(100);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "CantidadRepPendApro";
+        c.Caption = "PEND. APROB.";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(110);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "CantidadRepEliminados";
+        c.Caption = "ELIMINADOS";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(110);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "CantidadRepNuevos";
+        c.Caption = "NUEVOS";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(90);
+    });
+
+    settings.Columns.Add(c =>
+    {
+        c.FieldName = "CantidadRepSap";
+        c.Caption = "SAP";
+        c.Width = System.Web.UI.WebControls.Unit.Pixel(80);
+    });
+
+
+
+}).Bind(Model).GetHtml()
+
+

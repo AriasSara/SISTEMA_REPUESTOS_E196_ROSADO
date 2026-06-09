@@ -1,0 +1,709 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css" rel="stylesheet" />
+
+    <!-- jQuery (SIEMPRE primero) -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Select2 -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- DataTables Responsive -->
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @RenderSection("Scripts", required: false)
+
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #00a1b4;
+            margin: 0;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #00a1b4;
+            color: white;
+            padding-top: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+            .sidebar a {
+                color: white;
+                padding: 14px 20px;
+                display: flex;
+                align-items: center;
+                text-decoration: none;
+                transition: background-color 0.3s ease, padding-left 0.3s;
+            }
+
+                .sidebar a:hover {
+                    background-color: rgba(255, 255, 255, 0.15);
+                    padding-left: 26px;
+                }
+
+                .sidebar a.bg-white {
+                    background-color: #ffffff !important;
+                    color: #1d3557 !important;
+                    font-weight: bold;
+                    border-left: 5px solid #2e508d;
+                    font-size: 15px;
+                }
+
+                .sidebar a i {
+                    margin-right: 10px;
+                }
+
+        .sidebar-logo {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+        }
+
+            .sidebar-logo img {
+                max-height: 80px;
+            }
+
+        .topbar {
+            height: 60px;
+            background-color: #00a1b4 !important;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1054;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding-top: 70px;
+            background: #f2f4f8;
+            min-height: 100vh;
+        }
+
+        .dropdown-menu a {
+            color: #212529;
+        }
+
+        .dropdown-menu {
+            min-width: 220px;
+        }
+
+        #globalSpinner {
+            backdrop-filter: blur(3px);
+            background: rgba(0,0,0,0.5);
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-outline-secondary {
+            border-color: #2e508d;
+            color: #2e508d;
+        }
+
+            .btn-outline-secondary:hover {
+                background: #2e508d;
+                color: white;
+            }
+
+        /* Barra de progreso de contraseña elegante */
+        .password-strength-wrapper {
+            height: 6px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .dropdown-menu {
+            z-index: 1054;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            background-color: red;
+            transition: width 0.4s ease, background-color 0.4s ease;
+        }
+
+        .sidebar .dropdown {
+            color: white;
+            padding: 5px 5px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: background-color 0.3s ease, padding-left 0.3s;
+        }
+
+            .sidebar .dropdown:hover {
+                background-color: rgba(255, 255, 255, 0.15);
+                padding-left: 10px;
+            }
+
+        /* Fondo del dropdown igual al sidebar */
+        .sidebar .dropdown-menu.custom-sidebar-dropdown {
+            background-color: #1d3557; /* mismo fondo que el sidebar */
+            color: white;
+            border: 3px solid #2e508d !important;
+        }
+
+            .sidebar .dropdown-menu.custom-sidebar-dropdown .dropdown-item {
+                color: white;
+            }
+
+        /* Menú del sidebar con alto máximo y scroll */
+        .sidebar .dropdown-menu.custom-sidebar-dropdown {
+            background-color: #1d3557; /* ya lo tienes */
+            border: 3px solid #2e508d !important; /* ya lo tienes */
+            color: white;
+            width: 100%;
+            max-height: 45vh; /* <-- alto máx */
+            overflow-y: auto; /* <-- scroll vertical */
+            padding-top: 0; /* quita espacio arriba para que la barra quede al ras */
+        }
+
+            /* Barra de búsqueda fija dentro del menú al hacer scroll */
+            .sidebar .dropdown-menu.custom-sidebar-dropdown .dropdown-search {
+                position: sticky; /* <-- queda fija arriba */
+                top: 0;
+                z-index: 1;
+                background-color: #1d3557; /* mismo fondo */
+                padding: 8px 10px;
+                border-bottom: 1px solid rgba(255,255,255,0.15);
+            }
+
+                /* Input del buscador dentro del menú */
+                .sidebar .dropdown-menu.custom-sidebar-dropdown .dropdown-search input {
+                    background-color: #123a63;
+                    border-color: #2e508d;
+                    color: #fff;
+                }
+
+                    .sidebar .dropdown-menu.custom-sidebar-dropdown .dropdown-search input::placeholder {
+                        color: rgba(255,255,255,.7);
+                    }
+
+        /* Ancho más grande del dropdown del sidebar */
+        .sidebar .dropdown-menu.custom-sidebar-dropdown {
+            width: 280px !important;
+            min-width: 280px !important;
+            white-space: normal; /* permite que el texto haga wrap */
+        }
+
+            /* Por si un item es muy largo, que no desborde */
+            .sidebar .dropdown-menu.custom-sidebar-dropdown .dropdown-item {
+                white-space: normal;
+                line-height: 1.2;
+            }
+
+        /* Responsivo: en pantallas pequeñas usa ancho relativo a la ventana */
+        @@media (max-width: 576px) {
+            .sidebar .dropdown-menu.custom-sidebar-dropdown {
+                width: 85vw !important;
+                min-width: 85vw !important;
+                max-width: 95vw;
+            }
+        }
+
+        /* ===== Responsive Layout ===== */
+
+        /* Desktop normal */
+        .main-content {
+            margin-left: 260px;
+        }
+
+        /* Móvil y tablets: ocultar sidebar fijo y quitar margen */
+        @@media (max-width: 991.98px) {
+            .sidebar {
+                display: none; /* oculto en móvil/tablet */
+            }
+
+            .main-content {
+                margin-left: 0 !important; /* contenido a ancho completo */
+                padding-top: 70px;
+            }
+
+            .topbar .app-title {
+                font-size: 1rem; /* título más pequeño */
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 65vw;
+            }
+        }
+
+        .ajax-spinner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-sidebar-dropdown .dropdown-item:hover,
+        .custom-sidebar-dropdown .dropdown-item:focus {
+            background: rgba(255,255,255,.15);
+            color: #fff;
+        }
+
+        .custom-sidebar-dropdown .dropdown-item.active {
+            background: rgba(0,0,0,.20);
+            color: #fff;
+        }
+
+        .content-wrap {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .main-content {
+            padding-top: 62px;
+        }
+    </style>
+</head>
+<body>
+
+    @functions {
+        public static bool HasPermiso(string codigo)
+        {
+            var permisos = HttpContext.Current.Session["Permisos"] as List<string>;
+            if (permisos == null) return false;
+            return permisos.Contains(codigo);
+            //return true;
+        }
+    }
+
+    @{
+        string ctrl = ViewContext.RouteData.Values["controller"].ToString();
+        string action = ViewContext.RouteData.Values["action"].ToString();
+        Func<string, string, string> isActive = (c, a) => (ctrl.Equals(c, StringComparison.OrdinalIgnoreCase) && action.Equals(a, StringComparison.OrdinalIgnoreCase)) ? "bg-white text-dark fw-bold" : "";
+    }
+
+    <div class="sidebar">
+        <div>
+            @if (HasPermiso("RHOME"))
+            {
+                <a class="@isActive("Home", "Vista")" href="#" onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "Home")')">
+                    <i class="bi bi-bar-chart"></i> Panel inicial
+                </a>
+            }
+
+            @if (HasPermiso("RSOLR"))
+            {
+                <a class="@isActive("SolicitudRepuestos", "Vista")" href="#" onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "SolicitudRepuestos")')">
+                    <i class="bi bi-tools"></i> Solicitud de Repuestos
+                </a>
+            }
+
+            @if (HasPermiso("RGESO") || HasPermiso("RRESA"))
+            {
+                <div class="dropdown">
+                    <button class="dropdown-toggle d-flex align-items-center px-3 py-2 w-100"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                            style="background: #00a1b4; border: none; color: white; text-align: left;">
+                        <i class="bi bi-bar-chart-line me-2"></i> Listado de Solicitudes
+                    </button>
+
+                    <!-- QUITÉ dropdown-menu-dark y le puse el mismo color -->
+                    <ul class="dropdown-menu border-0 shadow custom-sidebar-dropdown"
+                        style="min-width: 100%; background:#00a1b4;">
+
+                        <li class="dropdown-header" style="color: rgba(255,255,255,.85);">
+                            Opción
+                        </li>
+
+                        @if (HasPermiso("RGESO"))
+                        {
+                            <li>
+                                <a class="dropdown-item @isActive("Pedidos", "Vista")"
+                                   href="#"
+                                   onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "Pedidos")')"
+                                   style="color:#fff;">
+                                    <i class="bi bi-check"></i> Supervisores
+                                </a>
+                            </li>
+                        }
+                        <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,.35);" /></li>
+                        @if (HasPermiso("RRESA"))
+                        {
+                            <li>
+                                <a class="dropdown-item @isActive("SolicitudAnalista", "Vista")"
+                                   href="#"
+                                   onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "SolicitudAnalista")')"
+                                   style="color:#fff;">
+                                    <i class="bi bi-check-all"></i> Analistas
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            @if (HasPermiso("RRECO") || HasPermiso("RREDS") || HasPermiso("RRECR") || HasPermiso("RRETA"))
+            {
+                <div class="dropdown">
+                    <button class="dropdown-toggle d-flex align-items-center px-3 py-2 w-100"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                            style="background: #00a1b4; border: none; color: white; text-align: left;">
+                        <i class="bi bi-bar-chart-line me-2"></i> Reportes
+                    </button>
+
+                    <!-- QUITÉ dropdown-menu-dark y le puse el mismo color -->
+                    <ul class="dropdown-menu border-0 shadow custom-sidebar-dropdown"
+                        style="min-width: 100%; background:#00a1b4;">
+
+                        <li class="dropdown-header" style="color: rgba(255,255,255,.85);">
+                            Consolidado de Solicitudes
+                        </li>
+
+                        @if (HasPermiso("RRECO"))
+                        {
+                            <li>
+                                <a class="dropdown-item @isActive("ReporteConsolidado", "Vista")"
+                                   href="#"
+                                   onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "ReporteConsolidado")')"
+                                   style="color:#fff;">
+                                    <i class="bi bi-file-earmark-text me-2"></i> Reporte Consolidado de Solicitudes
+                                </a>
+                            </li>
+                        }
+                        <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,.35);" /></li>
+                        @if (HasPermiso("RREDS"))
+                        {
+                            <li>
+                                <a class="dropdown-item @isActive("ReporteDetalleSolicitudes", "Vista")"
+                                   href="#"
+                                   onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "ReporteDetalleSolicitudes")')"
+                                   style="color:#fff;">
+                                    <i class="bi bi-file-earmark-text me-2"></i> Detalle de Solicitudes
+                                </a>
+                            </li>
+                        }
+                        <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,.35);" /></li>
+                        @if (HasPermiso("RRECR"))
+                        {
+                            <li>
+                                <a class="dropdown-item @isActive("ReporteConsumoRepuestosPeriodo", "Vista")"
+                                   href="#"
+                                   onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "ReporteConsumoRepuestosPeriodo")')"
+                                   style="color:#fff;">
+                                    <i class="bi bi-file-earmark-text me-2"></i> Consumo de Repuestos por Periodo
+                                </a>
+                            </li>
+                        }
+                        <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,.35);" /></li>
+                        @if (HasPermiso("RRETA"))
+                        {
+                            <li>
+                                <a class="dropdown-item @isActive("ReporteTiempoAprobacion", "Vista")"
+                                   href="#"
+                                   onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "ReporteTiempoAprobacion")')"
+                                   style="color:#fff;">
+                                    <i class="bi bi-file-earmark-text me-2"></i> Tiempo de Aprobación
+                                </a>
+                            </li>
+                        }
+
+
+                    </ul>
+                </div>
+            }
+
+        </div>
+        <div class="sidebar-logo">
+            @*<img src="https://imagenescorporativas.aliar.com.co/Imagenes_Aliar/PRY_G/GESTOR_LOC/Logo_White.PNG" alt="Logo" class="img-fluid" />*@
+        </div>
+    </div>
+
+    <!-- Offcanvas sidebar (solo móvil/tablet) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasMenu" aria-labelledby="offcanvasMenuLabel">
+        <div class="offcanvas-header" style="background:#00a1b4; color:white;">
+            <h5 class="offcanvas-title" id="offcanvasMenuLabel">
+                <i class="bi bi-list"></i> Menú
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body p-0" style="background:#00a1b4;">
+            <div class="d-flex flex-column">
+                @if (HasPermiso("RHOME"))
+                {
+                    <a class="text-white px-3 py-3 text-decoration-none" href="#" onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "Home")')">
+                        <i class="bi bi-bar-chart"></i> Panel inicial
+                    </a>
+                }
+
+                @if (HasPermiso("RSOLR"))
+                {
+                    <a class="text-white px-3 py-3 text-decoration-none" href="#" onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "SolicitudRepuestos")')">
+                        <i class="bi bi-tools"></i> Solicitud de Repuestos
+                    </a>
+                }
+
+                @if (HasPermiso("RGESO") || HasPermiso("RRESA"))
+                {
+                    <div class="dropdown">
+                        <button class="dropdown-toggle d-flex align-items-center px-3 py-2 w-100"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                style="background: #00a1b4; border: none; color: white; text-align: left;">
+                            <i class="bi bi-bar-chart-line me-2"></i> Listado de Solicitudes
+                        </button>
+
+                        <!-- QUITÉ dropdown-menu-dark y le puse el mismo color -->
+                        <ul class="dropdown-menu border-0 shadow custom-sidebar-dropdown"
+                            style="min-width: 100%; background:#00a1b4;">
+
+                            <li class="dropdown-header" style="color: rgba(255,255,255,.85);">
+                                Opción
+                            </li>
+
+                            @if (HasPermiso("RGESO"))
+                            {
+                                <li>
+                                    <a class="dropdown-item @isActive("Pedidos", "Vista")"
+                                       href="#"
+                                       onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "Pedidos")')"
+                                       style="color:#fff;">
+                                        <i class="bi bi-check"></i> Supervisores
+                                    </a>
+                                </li>
+                            }
+                            <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,.35);" /></li>
+                            @if (HasPermiso("RRESA"))
+                            {
+                                <li>
+                                    <a class="dropdown-item @isActive("SolicitudAnalista", "Vista")"
+                                       href="#"
+                                       onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "SolicitudAnalista")')"
+                                       style="color:#fff;">
+                                        <i class="bi bi-check-all"></i> Analistas
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                @if (HasPermiso("RRECO") || HasPermiso("RREDS") || HasPermiso("RRECR") || HasPermiso("RRETA"))
+                {
+                    <div class="dropdown">
+                        <button class="dropdown-toggle d-flex align-items-center px-3 py-2 w-100"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                style="background: #00a1b4; border: none; color: white; text-align: left;">
+                            <i class="bi bi-bar-chart-line me-2"></i> Reportes
+                        </button>
+
+                        <!-- QUITÉ dropdown-menu-dark y le puse el mismo color -->
+                        <ul class="dropdown-menu border-0 shadow custom-sidebar-dropdown"
+                            style="min-width: 100%; background:#00a1b4;">
+
+                            <li class="dropdown-header" style="color: rgba(255,255,255,.85);">
+                                Consolidado de Solicitudes
+                            </li>
+
+                            @if (HasPermiso("RRECO"))
+                            {
+                                <li>
+                                    <a class="dropdown-item @isActive("ReporteConsolidado", "Vista")"
+                                       href="#"
+                                       onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "ReporteConsolidado")')"
+                                       style="color:#fff;">
+                                        <i class="bi bi-file-earmark-text me-2"></i> Reporte Consolidado de Solicitudes
+                                    </a>
+                                </li>
+                            }
+                            <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,.35);" /></li>
+                            @if (HasPermiso("RREDS"))
+                            {
+                                <li>
+                                    <a class="dropdown-item @isActive("ReporteDetalleSolicitudes", "Vista")"
+                                       href="#"
+                                       onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "ReporteDetalleSolicitudes")')"
+                                       style="color:#fff;">
+                                        <i class="bi bi-file-earmark-text me-2"></i> Detalle de Solicitudes
+                                    </a>
+                                </li>
+                            }
+                            <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,.35);" /></li>
+                            @if (HasPermiso("RRECR"))
+                            {
+                                <li>
+                                    <a class="dropdown-item @isActive("ReporteConsumoRepuestosPeriodo", "Vista")"
+                                       href="#"
+                                       onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "ReporteConsumoRepuestosPeriodo")')"
+                                       style="color:#fff;">
+                                        <i class="bi bi-file-earmark-text me-2"></i> Consumo de Repuestos por Periodo
+                                    </a>
+                                </li>
+                            }
+                            <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,.35);" /></li>
+                            @if (HasPermiso("RRETA"))
+                            {
+                                <li>
+                                    <a class="dropdown-item @isActive("ReporteTiempoAprobacion", "Vista")"
+                                       href="#"
+                                       onclick="mostrarSpinnerYRedirigir('@Url.Action("Vista", "ReporteTiempoAprobacion")')"
+                                       style="color:#fff;">
+                                        <i class="bi bi-file-earmark-text me-2"></i> Tiempo de Aprobación
+                                    </a>
+                                </li>
+                            }
+
+                            @*<li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,.35);" /></li>*@
+                        </ul>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Topbar -->
+    @{
+        var usuario = Session["Usuario"]?.ToString() ?? "";
+        var email = Session["Correo"]?.ToString() ?? "";
+        var nombre = Session["Nombre"]?.ToString() ?? "";
+        var rol = Session["Rol"]?.ToString() ?? "";
+        var co = Session["Co"]?.ToString() ?? "";
+    }
+    <div class="topbar d-flex justify-content-between align-items-center p-3 bg-primary text-white shadow-sm">
+
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-link text-white d-lg-none p-0"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#offcanvasMenu">
+                <i class="bi bi-list fs-2"></i>
+            </button>
+
+            <div class="fw-bold fs-5 app-title">
+                <i class="bi bi-gear-fill"></i>
+                <span class="d-none d-sm-inline">SRE - @ViewBag.Title</span>
+                <span class="d-inline d-sm-none">SRE</span>
+            </div>
+        </div>
+
+        <div class="dropdown">
+            <a href="#" class="text-white dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle me-2"></i> @nombre
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li><h6 class="dropdown-header">@nombre</h6></li>
+                <li><div class="dropdown-item-text small text-muted">@usuario</div></li>
+                <li><div class="dropdown-item-text small text-muted">@email</div></li>
+                <li><div class="dropdown-item-text small text-muted">@rol</div></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item" href="@Url.Action("CerrarSesion", "Login")">
+                        <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div id="ajaxSpinner" class="ajax-spinner d-none">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="container-fluid mt-4 content-wrap">
+            @RenderBody()
+        </div>
+    </div>
+
+    <!-- Spinner -->
+    <div id="globalSpinner" class="d-none position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex justify-content-center align-items-center" style="z-index: 2000;">
+        <div class="text-center text-white">
+            <div class="spinner-border text-light mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+            <div class="fw-bold fs-5">Cargando, por favor espere...</div>
+        </div>
+    </div>
+
+    <script>
+
+        function limpiarCookiesGV() {
+            document.cookie.split(";").forEach(cookie => {
+                const nombre = cookie.split("=")[0].trim();
+
+                if (nombre.startsWith("GV")) {
+                    document.cookie = `${nombre}=; max-age=0; path=/;`;
+                }
+            });
+        }
+
+        function mostrarSpinnerYRedirigir(url) {
+            const spinner = document.getElementById("globalSpinner");
+            if (spinner) spinner.classList.remove("d-none");
+
+            limpiarCookiesGV();
+
+            window.location.href = url;
+        }
+
+
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.bootstrap && bootstrap.Tab) {
+                document.querySelectorAll('#tabsMateriales [data-bs-toggle="tab"]').forEach(el => {
+                    el.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        bootstrap.Tab.getOrCreateInstance(this).show();
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

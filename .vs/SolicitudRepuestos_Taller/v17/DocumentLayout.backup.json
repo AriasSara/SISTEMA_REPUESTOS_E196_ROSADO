@@ -1,0 +1,94 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{D962815D-CC7C-4296-B608-0693D526FACB}|SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller.csproj|c:\\desarrollo_jp\\aliar\\solicitudrepuestos_taller\\solicitudrepuestos_taller\\solicitudrepuestos_taller\\views\\analista\\solicitudanalista.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{D962815D-CC7C-4296-B608-0693D526FACB}|SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller.csproj|solutionrelative:solicitudrepuestos_taller\\views\\analista\\solicitudanalista.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D962815D-CC7C-4296-B608-0693D526FACB}|SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller.csproj|C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\solicitudrepuestos_taller\\controllers\\solicitudanalistacontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D962815D-CC7C-4296-B608-0693D526FACB}|SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller.csproj|solutionrelative:solicitudrepuestos_taller\\controllers\\solicitudanalistacontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D962815D-CC7C-4296-B608-0693D526FACB}|SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller.csproj|C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\solicitudrepuestos_taller\\controllers\\pedidoscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D962815D-CC7C-4296-B608-0693D526FACB}|SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller.csproj|solutionrelative:solicitudrepuestos_taller\\controllers\\pedidoscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D962815D-CC7C-4296-B608-0693D526FACB}|SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller.csproj|C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\solicitudrepuestos_taller\\views\\principal\\pedidos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{D962815D-CC7C-4296-B608-0693D526FACB}|SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller.csproj|solutionrelative:solicitudrepuestos_taller\\views\\principal\\pedidos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "SolicitudAnalista.cshtml",
+              "DocumentMoniker": "C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\Views\\Analista\\SolicitudAnalista.cshtml",
+              "RelativeDocumentMoniker": "SolicitudRepuestos_Taller\\Views\\Analista\\SolicitudAnalista.cshtml",
+              "ToolTip": "C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\Views\\Analista\\SolicitudAnalista.cshtml",
+              "RelativeToolTip": "SolicitudRepuestos_Taller\\Views\\Analista\\SolicitudAnalista.cshtml",
+              "ViewState": "AgIAAMMAAAAAAAAAAAAAAMwAAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-02-25T22:02:40.256Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "SolicitudAnalistaController.cs",
+              "DocumentMoniker": "C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\Controllers\\SolicitudAnalistaController.cs",
+              "RelativeDocumentMoniker": "SolicitudRepuestos_Taller\\Controllers\\SolicitudAnalistaController.cs",
+              "ToolTip": "C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\Controllers\\SolicitudAnalistaController.cs",
+              "RelativeToolTip": "SolicitudRepuestos_Taller\\Controllers\\SolicitudAnalistaController.cs",
+              "ViewState": "AgIAAAgBAAAAAAAAAAAnwBMBAAAkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-25T21:54:01.772Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:323948898:0:{81164725-9a96-4ece-a4cb-440d8fd285e5}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Pedidos.cshtml",
+              "DocumentMoniker": "C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\Views\\Principal\\Pedidos.cshtml",
+              "RelativeDocumentMoniker": "SolicitudRepuestos_Taller\\Views\\Principal\\Pedidos.cshtml",
+              "ToolTip": "C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\Views\\Principal\\Pedidos.cshtml",
+              "RelativeToolTip": "SolicitudRepuestos_Taller\\Views\\Principal\\Pedidos.cshtml",
+              "ViewState": "AgIAABkEAAAAAAAAAAAAABwEAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-02-25T22:11:02.382Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "PedidosController.cs",
+              "DocumentMoniker": "C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\Controllers\\PedidosController.cs",
+              "RelativeDocumentMoniker": "SolicitudRepuestos_Taller\\Controllers\\PedidosController.cs",
+              "ToolTip": "C:\\Desarrollo_JP\\Aliar\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\SolicitudRepuestos_Taller\\Controllers\\PedidosController.cs",
+              "RelativeToolTip": "SolicitudRepuestos_Taller\\Controllers\\PedidosController.cs",
+              "ViewState": "AgIAAAoCAAAAAAAAAAAnwBUCAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-25T21:53:22.002Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

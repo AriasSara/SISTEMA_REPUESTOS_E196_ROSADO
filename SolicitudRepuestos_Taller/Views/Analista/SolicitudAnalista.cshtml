@@ -1,0 +1,1417 @@
+﻿
+@{
+    ViewBag.Title = "SolicitudAnalista";
+}
+
+@model SolicitudRepuestos_Taller.Models.SolicitudRepuestosViewModel
+
+@{
+    var cos = Model.EncPedido
+        .Select(x => new { x.Co })
+        .GroupBy(x => x.Co)
+        .Select(g => g.First())
+        .OrderBy(x => x.Co)
+        .ToList();
+}
+
+
+@using Newtonsoft.Json
+<script>
+    const repuestos = @Html.Raw(JsonConvert.SerializeObject(Model.Datos.Repuesto));
+    const sistema = @Html.Raw(JsonConvert.SerializeObject(Model.Datos.Sistema));
+    const pedidos = @Html.Raw(JsonConvert.SerializeObject(Model.EncPedido));
+</script>
+
+<style>
+    /* Ajustes suaves para móvil */
+    .sr-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: .5px;
+    }
+
+    .logo-box {
+        border: 1px solid #dee2e6;
+        border-radius: .5rem;
+        padding: .5rem;
+        text-align: center;
+    }
+
+    .section-card {
+        border-radius: .75rem;
+    }
+
+    .btn-wrap .btn {
+        margin: .25rem;
+    }
+
+    .titulo-repuestos {
+        font-size: 2.6rem; /* ⬅️ un poco más pequeño */
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    /* Tablets */
+    @@media (max-width: 992px) {
+        .titulo-repuestos {
+            font-size: 2.2rem;
+        }
+    }
+
+    /* Móviles */
+    @@media (max-width: 576px) {
+        .titulo-repuestos {
+            font-size: 1.6rem;
+        }
+    }
+
+    thead th {
+        border-bottom: 2px solid #0d6efd;
+    }
+
+    td, th {
+        vertical-align: middle;
+    }
+
+    .cantidad-xs {
+        width: 70px; /* 👈 controla el ancho */
+        padding: 2px 4px; /* 👈 menos alto */
+        font-size: 0.85rem; /* 👈 más pequeño */
+        margin: auto; /* 👈 centrado */
+    }
+
+    .cantidad-xs {
+        width: 65px;
+        border: 1px solid transparent;
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+        .cantidad-xs:focus {
+            border-color: #0d6efd;
+            background-color: #fff;
+        }
+
+
+    /*  .fila-eliminada td {
+        opacity: .6;
+    }*/
+
+    /* Tachar solo texto, no controles */
+    .fila-eliminada td:not(:last-child) {
+        text-decoration: line-through;
+    }
+
+    /* Solo al texto le aplico tachado y opacidad */
+    .fila-eliminada .txt {
+        text-decoration: line-through;
+        opacity: .6;
+    }
+
+    /* Asegurar que botones y badges NO se tachen */
+    .fila-eliminada .btn,
+    .fila-eliminada .badge,
+    .fila-eliminada input {
+        text-decoration: none !important;
+        opacity: 1;
+    }
+
+    /* ===== Responsive tabla pedidos ===== */
+    @@media (max-width: 768px) {
+        /* Ocultar la fila de filtros en móvil (ocupa mucho) */
+        #tblPedidos thead tr.filters {
+            display: none !important;
+        }
+        /* Menos padding para que quepa */
+        #tblPedidos td, #tblPedidos th {
+            padding: .45rem .5rem;
+            font-size: .9rem;
+        }
+            /* Alineaciones más naturales en móvil */
+            #tblPedidos td.text-center {
+                text-align: left !important;
+            }
+            /* Botones en una sola fila */
+            #tblPedidos td:last-child {
+                white-space: nowrap;
+            }
+        /* Evitar truncar demasiado en móvil */
+        #tblPedidos .text-truncate {
+            max-width: 180px !important;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        #modalDetalle .table-responsive {
+            overflow-x: auto;
+        }
+
+        #tblDetalle th, #tblDetalle td {
+            white-space: nowrap;
+            font-size: .85rem;
+        }
+    }
+
+    /*#tblPedidos {
+        font-size: 1.00rem;*/ /* puedes probar 0.8 si quieres más compacto */
+    /*}*/
+
+    #tblPedidos th,
+    #tblPedidos td {
+        padding: 0.35rem 0.4rem !important;
+        vertical-align: middle;
+    }
+    /*
+        #tblPedidos td,
+        #tblPedidos th {
+            white-space: nowrap;
+        }*/
+
+    .text-truncate {
+        max-width: 140px;
+    }
+
+    #tblPedidos thead th {
+        position: relative;
+        padding-right: 1.5rem !important; /* espacio para flechas */
+    }
+
+    table.dataTable thead .sorting:before,
+    table.dataTable thead .sorting:after,
+    table.dataTable thead .sorting_asc:before,
+    table.dataTable thead .sorting_asc:after,
+    table.dataTable thead .sorting_desc:before,
+    table.dataTable thead .sorting_desc:after {
+        right: 0.4rem;
+    }
+
+    #tblPedidos thead th {
+        vertical-align: middle;
+    }
+
+    /* evita salto de línea en encabezados */
+    table.dataTable thead th,
+    table.dataTable thead td {
+        white-space: nowrap;
+    }
+
+    table.dataTable thead th {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 120px; /* ajusta según tu UI */
+    }
+
+    /* El contenedor real que scrollea cuando usas scrollX en DataTables */
+    .dataTables_wrapper .dataTables_scrollBody {
+        max-height: 65vh; /* ajusta: 60vh, 70vh */
+        overflow-y: auto !important;
+        overflow-x: auto !important;
+    }
+
+        /* Un poquito más visible la barra (Chrome/Edge) */
+        .dataTables_wrapper .dataTables_scrollBody::-webkit-scrollbar {
+            height: 12px;
+            width: 12px;
+        }
+</style>
+
+@{
+    var usuario = Session["Usuario"]?.ToString() ?? "";
+    var email = Session["Correo"]?.ToString() ?? "";
+    var nombre = Session["Nombre"]?.ToString() ?? "";
+    var rol = Session["Rol"]?.ToString() ?? "";
+    var co = Session["Co"]?.ToString() ?? "";
+    var cedula = Session["Cedula"]?.ToString() ?? "";
+}
+
+
+
+
+
+<div class="container-fluid">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+        <div>
+            <h4 class="mb-0 fw-bold">Listado de Solicitudes</h4>
+            <small class="text-muted">Consulta de encabezados de Solicitudes</small>
+        </div>
+
+        <div class="d-flex gap-2">
+            <div class="input-group">
+                <span class="input-group-text bg-white">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input id="txtBuscar" type="text" class="form-control" placeholder="Buscar por pedido, área, usuario, máquina..." />
+            </div>
+
+            <a class="btn btn-outline-secondary" href="@Url.Action("Vista","SolicitudRepuestos")">
+                <i class="bi bi-plus-circle"></i> Nuevo
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-12 col-md-3">
+            <label class="form-label mb-1">CO</label>
+            <select id="fCo" class="form-select">
+                @foreach (var Co in cos)
+                {
+                    <option value="@Co.Co">@Co.Co</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label class="form-label mb-1">Desde</label>
+            <input type="date" id="fDesde" class="form-control" />
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label class="form-label mb-1">Hasta</label>
+            <input type="date" id="fHasta" class="form-control" />
+        </div>
+
+        <div class="col-12 col-md-3 d-flex gap-2">
+            <button id="btnHoy" class="btn btn-outline-secondary w-50">Hoy</button>
+            <button id="btnLimpiar" class="btn btn-outline-danger w-50">Limpiar</button>
+        </div>
+    </div>
+
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div class="fw-semibold">
+                <i class="bi bi-receipt"></i> Encabezados
+            </div>
+            <span class="badge text-bg-primary">
+                Total: @Model.EncPedido.Count
+            </span>
+        </div>
+
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle" id="tblPedidos">
+                    <thead class="table-light text-center border-bottom border-2">
+                        <tr>
+                            <th style="white-space:nowrap;" class="text-center th-divider">SOLICITUD</th>
+                            <th class="text-center th-divider">CO</th>
+                            <th class="text-center th-divider">ÁREA</th>
+                            <th style="white-space:nowrap;" class="text-center th-divider">FECHA</th>
+                            <th class="text-center th-divider">MAQUINA</th>
+                            @*<th class="text-center th-divider">SISTEMA</th>*@
+                            <th class="text-center th-divider">SUPERVISOR</th>
+                            <th class="text-center th-divider">CREACIÓN</th>
+                            <th class="text-center th-divider">MODIFICA</th>
+                            <th class="text-center th-divider">ELIMINA</th>
+                            <th style="min-width:50px;" class="text-center th-divider">OBS TEC</th>
+                            <th style="min-width:10px;" class="text-center th-divider">OBS SUP</th>
+                            <th style="min-width:10px;" class="text-center th-divider">OBS ANA</th>
+                            @*<th style="min-width:10px;" class="text-center th-divider">ESTADO ANA</th>*@
+                            <th style="white-space:nowrap;" class="text-center th-divider">PRIORIDAD</th>
+                            <th style="white-space:nowrap;" class="text-center th-divider">ESTADO</th>
+                            <th class="text-end" style="white-space:nowrap;">ACCIÓN</th>
+                        </tr>
+                        <!-- FILTROS POR COLUMNA (inputs) -->
+                        <tr class="filters">
+                            <th><input class="form-control form-control-sm" placeholder="Nro Solic" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="CO" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Área" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="YYYY-MM-DD" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Máquina" /></th>
+                            @*<th><input class="form-control form-control-sm" placeholder="Sistema" /></th>*@
+                            <th><input class="form-control form-control-sm" placeholder="Supervisor" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Usuario Cre" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Usuario Edi" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Usuario Eli" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Observación Tec" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Observación Sup" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Observación Ana" /></th>
+                            @*<th><input class="form-control form-control-sm" placeholder="Estado Ana" /></th>*@
+                            <th><input class="form-control form-control-sm" placeholder="Prioridad" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Estado" /></th>
+                            <th><input class="form-control form-control-sm" placeholder="Acción" /></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.EncPedido == null || Model.EncPedido.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="10" class="text-center p-4 text-muted">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                    No hay pedidos para mostrar.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var p in Model.EncPedido)
+                            {
+
+                                var badge = (p.Estado ?? "").Trim().ToUpper() == "A" ? "text-bg-dark"
+                                    : (p.Estado ?? "").Trim().ToUpper() == "E" ? "text-bg-danger"
+                                    : (p.Estado ?? "").Trim().ToUpper() == "C" ? "text-bg-success"
+                                    : "text-bg-dark";
+
+                                var badgePri = (p.Prioridad ?? "").Trim().ToUpper() == "BAJO" ? "text-bg-info"
+                                    : (p.Prioridad ?? "").Trim().ToUpper() == "ALTO" ? "text-bg-danger"
+                                    : (p.Prioridad ?? "").Trim().ToUpper() == "MEDIO" ? "text-bg-warning"
+                                    : "text-bg-dark";
+
+                                var badgeAna = (p.EstadoAna ?? "").Trim().ToUpper() == "A" ? "text-bg-dark"
+                                    : (p.EstadoAna ?? "").Trim().ToUpper() == "E" ? "text-bg-danger"
+                                    : (p.EstadoAna ?? "").Trim().ToUpper() == "C" ? "text-bg-success"
+                                    : "text-bg-dark";
+
+                                <tr class="@(p.EstadoAna == "E" ? "fila-eliminada" : "")" data-rowid="@p.RowId" data-pedido="@p.Pedido">
+                                    <td class="text-center fw-bold">@p.Pedido</td>
+                                    <td class="text-center">@p.Co</td>
+                                    <td class="text-center">@p.Area</td>
+                                    <td style="white-space:nowrap;">@p.FechaPedido.ToString("yyyy-MM-dd")</td>
+                                    <td class="text-center">@p.CodigoMaquina</td>
+                                    @*<td class="text-center">@p.CodigoSistema</td>*@
+                                    <td class="text-center">@p.Supervisor</td>
+                                    <td class="text-center">
+                                        <div class="text-truncate" style="max-width: 300px;" title="@p.UsuarioCreacion">
+                                            @p.UsuarioCreacion
+                                        </div>
+                                        <div class="small text-muted" style="white-space:nowrap;">
+                                            @(p.FechaHoraCreacion == null ? ""
+                                : Convert.ToDateTime(p.FechaHoraCreacion).ToString("yyyy-MM-dd HH:mm"))
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="text-truncate" style="max-width: 300px;" title="@p.UsuarioEdicion">
+                                            @p.UsuarioEdicion
+                                        </div>
+                                        <div class="small text-muted" style="white-space:nowrap;">
+                                            @(p.FechaHoraEdicion == null ? ""
+                                : Convert.ToDateTime(p.FechaHoraEdicion).ToString("yyyy-MM-dd HH:mm"))
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="text-truncate" style="max-width: 300px;" title="@p.UsuarioEliminacion">
+                                            @p.UsuarioEliminacion
+                                        </div>
+                                        <div class="small text-muted" style="white-space:nowrap;">
+                                            @(p.FechaHoraEliminacion == null ? ""
+                                : Convert.ToDateTime(p.FechaHoraEliminacion).ToString("yyyy-MM-dd HH:mm"))
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="text-truncate" style="max-width: 100px;" title="@p.Observaciones">
+                                            @p.Observaciones
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="text-truncate" style="max-width: 100px;" title="@p.ObservacionesSup">
+                                            @p.ObservacionesSup
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="text-truncate" style="max-width: 100px;" title="@p.ObservacionesAna">
+                                            @p.ObservacionesAna
+                                        </div>
+                                    </td>
+                                    @*<td class="text-center">
+                                        <span class="badge @badgeAna">
+                                            @(string.IsNullOrWhiteSpace(p.EstadoAna) ? "-" : p.EstadoAna.Trim().ToUpper() == "A"? "P" : p.EstadoAna.Trim().ToUpper() == "C" ? "A" : p.EstadoAna)
+                                        </span>
+                                    </td>*@
+                                    <td class="text-center">
+                                        <span class="badge @badgePri">
+                                            @p.Prioridad
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge @badgeAna">
+                                            @(string.IsNullOrWhiteSpace(p.EstadoAna) ? "-" : p.EstadoAna.Trim().ToUpper() == "A"? "P" : p.EstadoAna.Trim().ToUpper() == "C" ? "A" : p.EstadoAna)
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-success btnAprobar"
+                                                data-id="@p.RowId"
+                                                title="aprobarSolicitud">
+                                            <i class="bi bi-check2-circle"></i>
+                                        </button>
+                                        <br />
+                                        <button class="btn btn-sm btn-outline-danger btnEliminar ms-1"
+                                                data-id="@p.RowId"
+                                                title="eliminarSolicitud">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer bg-white text-muted small d-flex justify-content-between">
+            <span>Tip: puedes buscar por cualquier columna.</span>
+            <span id="lblFiltrado"></span>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL DETALLE -->
+<div class="modal fade" id="modalDetalle" data-rowid-enc="" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalle de la Solicitud: <span id="lblPedido"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="detalleLoading" class="text-center py-4 d-none">
+                    <div class="spinner-border" role="status"></div>
+                    <div class="mt-2">Cargando detalle...</div>
+                </div>
+                <div class="table-responsive">
+                    @*<div class="text-end mb-2">
+                        <button type="button" class="btn btn-sm btn-primary"
+                                onclick="agregarFilaNuevo()">
+                            + Nuevo
+                        </button>
+                    </div>*@
+                    <table class="table table-sm table-bordered align-middle" id="tblDetalle">
+                        <thead class="table-light text-center">
+                            <tr>
+                                @*<th>CODIGO</th>*@
+                                <th>DESCRIPCIÓN REPUESTO</th>
+                                <th>UM</th>
+                                <th>SISTEMA</th>
+                                <th style="max-width: 20px;">CANT</th>
+                                <th>CANT/ALM</th>
+                                <th>NUEVO</th>
+                                <th>USU/FECHA CREACIÓN</th>
+                                <th>USU/FECHA MOVIMIENTO</th>
+                                <th>USU/FECHA ELIMINA</th>
+                                <th>ESTADO</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblDetalleBody"></tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@*MODAL PARA VER LAS IMAGENES DE LOS REPUESTOS*@
+<div class="modal fade" id="modalImagenRepuesto" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloImgRepuesto">Imagen</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body text-center">
+                <div id="imgLoading" class="text-muted d-none">Cargando imagen...</div>
+
+                <img id="imgRepuesto" class="img-fluid d-none" style="max-height:70vh;" />
+
+                <div id="imgFallback" class="text-muted d-none">No hay imagen para este repuesto.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // buscador simple (sin plugins)
+    (function () {
+        const input = document.getElementById('txtBuscar');
+        const table = document.getElementById('tblPedidos');
+        const lbl = document.getElementById('lblFiltrado');
+
+        if (!input || !table) return;
+
+        input.addEventListener('input', function () {
+            const q = (this.value || '').toLowerCase().trim();
+            const rows = table.querySelectorAll('tbody tr');
+
+            let visibles = 0;
+
+            rows.forEach(r => {
+                const txt = (r.innerText || '').toLowerCase();
+                const show = !q || txt.includes(q);
+                r.style.display = show ? '' : 'none';
+                if (show) visibles++;
+            });
+
+            lbl.textContent = q ? (`Mostrando: ${visibles}`) : '';
+        });
+    })();
+
+    $(function () {
+
+        // ======= set fecha hoy por defecto =======
+        function hoyISO() {
+            const d = new Date();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${d.getFullYear()}-${mm}-${dd}`;
+        }
+
+        $('#fDesde').val(hoyISO());
+        $('#fHasta').val(hoyISO());
+
+        // ======= filtro custom (fecha + CO) =======
+        $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+            // columnas según tu tabla:
+            const colCO = data[1] || "";
+            const colFecha = data[3] || ""; // YYYY-MM-DD
+
+            const fCo = ($('#fCo').val() || "").trim();
+            const desde = $('#fDesde').val();
+            const hasta = $('#fHasta').val();
+
+            // filtro CO
+            if (fCo && colCO.trim() !== fCo) return false;
+
+            // filtro fechas (comparación string funciona si es YYYY-MM-DD)
+            if (desde && colFecha < desde) return false;
+            if (hasta && colFecha > hasta) return false;
+
+            return true;
+        });
+
+        //ENCABEZADO NO SE ENLOQUE
+        const table = $('#tblPedidos').DataTable({
+            //responsive: {
+            //    details: {
+            //        type: 'inline' // muestra el detalle debajo de la fila
+            //    }
+            //},
+            responsive: false,
+            autoWidth: false,
+            pageLength: 10,
+            orderCellsTop: true,
+            fixedHeader: true,
+            ordering: true,
+            info: true,
+            language: { url: "//cdn.datatables.net/plug-ins/1.13.8/i18n/es-ES.json" },
+            columnDefs: [{ orderable: false, targets: [9] }]
+        });
+
+        // ======= filtros por columna =======
+        $('#tblPedidos thead tr.filters th').each(function (i) {
+            const input = $(this).find('input');
+            if (!input.length) return;
+
+            input.on('keyup change', function () {
+                if (table.column(i).search() !== this.value) {
+                    table.column(i).search(this.value).draw();
+                }
+            });
+        });
+
+        // ======= cuando cambien filtros superiores =======
+        $('#fCo, #fDesde, #fHasta').on('change', function () {
+            table.draw();
+        });
+
+        // Hoy
+        $('#btnHoy').on('click', function () {
+            $('#fDesde').val(hoyISO());
+            $('#fHasta').val(hoyISO());
+            table.draw();
+        });
+
+        // Limpiar (deja CO pero quita fechas/inputs)
+        $('#btnLimpiar').on('click', function () {
+            $('#fDesde').val('');
+            $('#fHasta').val('');
+            $('#tblPedidos thead tr.filters input').val('');
+            table.columns().search('');
+            table.draw();
+        });
+
+        // aplicar filtros iniciales
+        table.draw();
+    });
+
+    //variable global para guardar el rowid del pedido
+    let rowidPedidoActual = 0;
+
+    //CONSULTAR DETALLE
+    function cargarDetalle(rowid, pedidoTexto) {
+        $('#lblPedido').text(pedidoTexto || rowid);
+        $('#tblDetalle tbody').html('');
+        $('#detalleLoading').removeClass('d-none');
+
+        rowidPedidoActual = rowid;
+
+
+        $.ajax({
+            url: '@Url.Action("GetDetallePedido", "SolicitudAnalista")',
+            type: 'GET',
+            dataType: 'json',
+            data: { rowid: rowid },
+            success: function (det) {
+                //initDataTableDetalle();
+                const $tb = $('#tblDetalle tbody');
+                if (!det || det.length === 0) {
+                    $tb.html('<tr><td colspan="5" class="text-center text-muted">Sin detalle</td></tr>');
+                    return;
+                }
+
+
+
+                det.forEach(x => {
+                    const claseFila = x.Estado == "E" ? "fila-eliminada" : "";
+                    $tb.append(`
+                        <tr class="${claseFila}">
+                            <td class="text-center">
+                                <a href="javascript:void(0)"
+                                class="lnk-img-repuesto"
+                                data-codigo="${x.Codigo ?? ''}"
+                                data-nombre="${(x.Nombre ?? '').replace(/"/g, '&quot;')}">
+                                ${x.Nombre ?? ''}
+                                </a>
+                            </td>
+                            <td class="text-center"><span class="txt">${x.Um ?? ''}</span></td>
+                            <td class="text-center"><span class="txt">${x.CodigoSistema ?? ''}</span></td>
+                            <td class="text-center">
+                                <input type="number"
+                                class="form-control form-control-sm text-center cantidad-input cantidad-xs"
+                                min="1"
+                                step="1"
+                                value="${x.Cantidad ?? 1}"
+                                data-rowid="${x.RowID}"
+                                ${x.Estado === "E" ? "disabled" : ""}/>
+                            </td>
+                            <td class="text-center"><span class="txt">${x.Cantidad ?? 0}</span></td>
+                            <td class="text-center">
+                                ${x.Nuevo == "SI" ? '<span class="badge bg-warning text-dark">SI</span>' : '<span class="badge bg-secondary">NO</span>'}
+                            </td>
+                            <td class="text-center"><span class="txt"><strong>${x.UsuarioMovimiento ?? ''}</strong></span><br>
+                                <small class="text-muted txt">${parseNetDate(x.FechaHoraMovimiento)}</small>
+                            </td>
+                            <td class="text-center"><span class="txt"><strong>${x.UsuarioEdicion ?? ''}</strong></span><br>
+                                <small class="text-muted txt">${parseNetDate(x.FechaHoraEdicion)}</small>
+                            </td>
+                            <td class="text-center"><span class="txt"><strong>${x.UsuarioEliminacion ?? ''}</strong></span><br>
+                                <small class="text-muted txt">${parseNetDate(x.FechaHoraEliminacion)}</small>
+                            </td>
+                            <td class="text-center">
+                            ${x.Estado == "A" ? '<span class="badge bg-dark">P</span>'
+                            : x.Estado == "C" ? '<span class="badge bg-success">A</span>'
+                            : x.Estado == "E" ? '<span class="badge bg-danger">E</span>'
+                                : '<span class="badge bg-dark">P</span>'}
+                            </td>
+                           
+
+                        </tr>
+                    `);
+                });
+
+
+            },
+            error: function (xhr) {
+                $('#tblDetalle tbody').html('<tr><td colspan="5" class="text-center text-danger">Error cargando detalle</td></tr>');
+                console.log(xhr.responseText);
+            },
+            complete: function () {
+                $('#detalleLoading').addClass('d-none');
+            }
+        });
+        }
+
+        // Click en fila (pero NO si es sobre botones)
+        $('#tblPedidos tbody').on('click', 'tr', function (e) {
+            if ($(e.target).closest('button, a, .btn').length) return;
+
+            const rowid = $(this).data('rowid');
+            const pedido = $(this).data('pedido');
+
+            if (!rowid) return;
+
+            cargarDetalle(rowid, pedido);
+            const modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
+            modal.show();
+        });
+
+
+    function parseNetDate(netDate) {
+        if (!netDate) return '';
+
+        const timestamp = parseInt(netDate.replace(/[^0-9]/g, ''), 10);
+        if (isNaN(timestamp)) return '';
+
+        const d = new Date(timestamp);
+
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+
+        return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+    }
+
+    //VALIDAR CANTIDAD DE LA MODAL
+    $(document).on('input change blur', '.cantidad-xs', function () {
+        let val = parseInt($(this).val(), 10);
+
+        if (val <= 0) {
+            $(this).val(1);
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'CANTIDAD INVÁLIDA',
+                text: 'LA CANTIDAD DEBE SER MAYOR A 0.',
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+    });
+
+    //APROBAR EL DETALLE
+    //function aprobarDetalle(rowid) {
+
+    //    // leer cantidad desde el input de esa fila
+    //    const $inp = $(`.cantidad-input[data-rowid="${rowid}"]`);
+    //    const cant = parseInt($inp.val(), 10);
+
+    //    if (isNaN(cant) || cant <= 0) {
+    //        Swal.fire("VALIDACIÓN", "LA CANTIDAD DEBE SER MAYOR A 0.", "warning");
+    //        $inp.focus();
+    //        return;
+    //    }
+
+    //    Swal.fire({
+    //        title: '¿DESEA APROBAR EL REPUESTO?',
+    //        text: 'ESTE REPUESTO QUEDARÁ APROBADO.',
+    //        icon: 'question',
+    //        showCancelButton: true,
+    //        confirmButtonText: 'APROBAR',
+    //        cancelButtonText: 'CANCELAR'
+    //    }).then((result) => {
+
+    //        if (!result.isConfirmed) return;
+
+    //        $.ajax({
+    //            url: '/SolicitudAnalista/AprobarDetalle', // ajusta controlador si cambia
+    //            type: 'POST',
+    //            dataType: 'json',
+    //            data: { rowid: rowid, cantidad: cant },
+    //            success: function (resp) {
+
+    //                if (resp && resp.ok) {
+    //                    Swal.fire('APROBADO', 'EL REPUESTO FUE MARCADO COMO APROBADO.', 'success');
+
+    //                    // opción 1: recargar tabla
+    //                    cargarDetalleActual();
+
+    //                    // opción 2: recargar página
+    //                    // location.reload();
+    //                } else {
+    //                    Swal.fire('ERROR', resp.message || 'NO SE PUDO APROBAR.', 'error');
+    //                }
+    //            },
+    //            error: function () {
+    //                Swal.fire('ERROR', 'ERROR AL APROBAR EL REPUESTO.', 'error');
+    //            }
+    //        });
+    //    });
+    //}
+
+    //ELIMINAR EL DETALLE
+    //function elimiarDetalle(rowid) {
+
+    //    Swal.fire({
+    //        title: '¿DESEA MARCAR COMO ELIMINADO ESTE REPUESTO?',
+    //        text: 'ESTE REPUESTO QUEDARÁ ELIMINADO.',
+    //        icon: 'question',
+    //        showCancelButton: true,
+    //        confirmButtonText: 'ELIMINAR',
+    //        cancelButtonText: 'CANCELAR'
+    //    }).then((result) => {
+
+    //        if (!result.isConfirmed) return;
+
+    //        $.ajax({
+    //            url: '/SolicitudAnalista/EliminarDetalle', // ajusta controlador si cambia
+    //            type: 'POST',
+    //            data: { rowid: rowid},
+    //            success: function (resp) {
+
+    //                if (resp && resp.ok) {
+    //                    Swal.fire('ELIMINADO', 'EL REPUESTO FUE MARCADO COMO ELIMINADO.', 'success');
+
+    //                    // opción 1: recargar tabla
+    //                    cargarDetalleActual();
+
+    //                    // opción 2: recargar página
+    //                    // location.reload();
+    //                } else {
+    //                    Swal.fire('ERROR', resp.message || 'NO SE PUDO ELIMINAR.', 'error');
+    //                }
+    //            },
+    //            error: function () {
+    //                Swal.fire('ERROR', 'ERROR AL ELIMINAR EL REPUESTO.', 'error');
+    //            }
+    //        });
+    //    });
+    //}
+
+
+    function cargarDetalleActual() {
+        if (!rowidPedidoActual) return;
+
+        // Asegúrate que la tabla exista
+        const $tbody = $('#tblDetalle tbody');
+        if ($tbody.length === 0) {
+            console.error("No existe #tblDetalle tbody en el DOM (¿la modal ya está renderizada?)");
+            return;
+        }
+
+        $.ajax({
+            url: '/SolicitudAnalista/GetDetallePedido',
+            type: 'GET',
+            dataType: 'json', // IMPORTANTE si devuelves JSON
+            data: { rowid: rowidPedidoActual }
+        })
+            .done(function (data) {
+                console.log("Detalle recibido:", data);
+
+                // Verifica que la función exista
+                if (typeof renderDetalle !== "function") {
+                    console.error("renderDetalle NO está definida o no está en el scope.");
+                    return;
+                }
+
+                $tbody.html(renderDetalle(data)); // aquí ya debería funcionar
+            })
+            .fail(function (xhr) {
+                console.error("Error GetDetallePedido:", xhr.status, xhr.responseText);
+            });
+    }
+
+    ///*<td class="text-center"><span class="txt"><strong>${x.Codigo ?? ''}</strong></span></td>*/
+    function renderDetalle(data) {
+        if (!data || data.length === 0) {
+            return `<tr><td colspan="11" class="text-center text-muted">Sin detalle</td></tr>`;
+        }
+
+        return data.map(x => {
+            const claseFila = (x.Estado === "E") ? "fila-eliminada" : "";
+
+            return `
+            <tr class="${claseFila}">
+              <td class="text-center"><span class="txt">${x.Nombre ?? ''}</span></td>
+              <td class="text-center"><span class="txt">${x.Um ?? ''}</span></td>
+              <td class="text-center"><span class="txt">${x.CodigoSistema ?? ''}</span></td>
+              <td class="text-center">
+                <input type="number"
+                       class="form-control form-control-sm text-center cantidad-input cantidad-xs"
+                       min="1" step="1"
+                       value="${x.Cantidad ?? 1}"
+                       data-rowid="${x.RowID}"
+                       ${x.Estado === "E" ? "disabled" : ""}/>
+              </td>
+
+              <td class="text-center"><span class="txt">${x.Cantidad ?? 0}</span></td>
+
+              <td class="text-center">
+                ${x.Nuevo == "SI"
+                              ? '<span class="badge bg-warning text-dark">SI</span>'
+                              : '<span class="badge bg-secondary">NO</span>'}
+              </td>
+
+              <td class="text-center">
+                <span class="txt"><strong>${x.UsuarioMovimiento ?? ''}</strong></span><br>
+                <small class="text-muted txt">${parseNetDate(x.FechaHoraMovimiento)}</small>
+              </td>
+              <td class="text-center">
+                <span class="txt"><strong>${x.UsuarioEdicion ?? ''}</strong></span><br>
+                <small class="text-muted txt">${parseNetDate(x.FechaHoraEdicion)}</small>
+              </td>
+              <td class="text-center">
+                 <span class="txt"><strong>${x.UsuarioEliminacion ?? ''}</strong></span><br>
+                 <small class="text-muted txt">${parseNetDate(x.FechaHoraEliminacion)}</small>
+              </td>
+              <td class="text-center">
+                ${x.Estado == "A" ? '<span class="badge bg-dark">P</span>'
+                              : x.Estado == "C" ? '<span class="badge bg-success">A</span>'
+                                  : x.Estado == "E" ? '<span class="badge bg-danger">E</span>'
+                                      : '<span class="badge bg-dark">P</span>'}
+              </td>
+
+              
+            </tr>`;
+        }).join('');
+
+    }
+
+    //APROBAR SOLICITUD
+        function aprobarSolicitud(rowId) {
+
+            Swal.fire({
+                title: 'APROBAR SOLICITUD',
+                html: `
+                    <div style="text-align:left">
+                      <label style="font-weight:600; display:block; margin:14px 0 6px;">OBSERVACIÓN DEL SUPERVISOR</label>
+                      <textarea id="swalObs" class="swal2-textarea" rows="6"
+                        style="width:100%; margin:0;"
+                        placeholder="Escriba la observación (mínimo 10 caracteres)"></textarea>
+                    </div>`,
+                showCancelButton: true,
+                confirmButtonText: 'APROBAR',
+                cancelButtonText: 'CANCELAR',
+                preConfirm: () => {
+                    //const prioridad = document.getElementById('swalPrioridad').value;
+                    const observacion = (document.getElementById('swalObs').value || '').trim();
+
+                    //if (!prioridad) {
+                    //    Swal.showValidationMessage('Debe seleccionar una PRIORIDAD.');
+                    //    return false;
+                    //}
+                    if (observacion.length < 10) {
+                        Swal.showValidationMessage('La OBSERVACIÓN es obligatoria (mínimo 10 caracteres).');
+                        return false;
+                    }
+                    return { observacion }; // ✅ esto viaja en result.value
+                }
+            }).then((result) => {
+
+                if (!result.isConfirmed) return;
+
+                // ✅ aquí las tienes
+                //const prioridad = result.value.prioridad;
+                const observacion = result.value.observacion;
+
+                $.ajax({
+                    url: '/SolicitudAnalista/AprobarSolicitud',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        rowid: rowId,
+                        /*prioridad: prioridad,*/
+                        observacion: observacion
+                    },
+                    success: function (resp) {
+                        if (resp && resp.ok) {
+                            Swal.fire('APROBADO', resp.message || 'Solicitud aprobada.', 'success')
+                                .then(() => location.reload());
+                        } else {
+                            Swal.fire('ERROR', resp?.message || 'No se pudo aprobar.', 'error');
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error(xhr.responseText);
+                        Swal.fire('ERROR', 'Error en el servidor.', 'error');
+                    }
+                });
+
+            });
+        }
+
+    //ELIMINAR EL DETALLE
+    function eliminarSolicitud(rowId) {
+
+        Swal.fire({
+            title: 'ELIMINAR SOLICITUD',
+            html: `
+                   <div style="text-align:left">
+                     <label style="font-weight:600; display:block; margin:14px 0 6px;">OBSERVACIÓN DEL ANALISTA</label>
+                     <textarea id="swalObs" class="swal2-textarea" rows="6"
+                       style="width:100%; margin:0;"
+                       placeholder="Escriba la observación (mínimo 10 caracteres)"></textarea>
+                   </div>`,
+            showCancelButton: true,
+            confirmButtonText: 'ELIMINAR',
+            cancelButtonText: 'CANCELAR',
+            preConfirm: () => {
+                const observacion = (document.getElementById('swalObs').value || '').trim();
+                if (observacion.length < 10) {
+                    Swal.showValidationMessage('La OBSERVACIÓN es obligatoria (mínimo 10 caracteres).');
+                    return false;
+                }
+                return { observacion }; // ✅ esto viaja en result.value
+            }
+        }).then((result) => {
+
+            if (!result.isConfirmed) return;
+
+            const observacion = result.value.observacion;
+
+            $.ajax({
+                url: '/SolicitudAnalista/EliminarSolicitud', // ajusta controlador si cambia
+                type: 'POST',
+                data: { rowid: rowId, observacion: result.value.observacion },
+                success: function (resp) {
+
+                    if (resp && resp.ok) {
+                        Swal.fire({
+                            title: 'ELIMINADO',
+                            text: 'LA SOLICITUD FUE MARCADA COMO ELIMINADA.',
+                            icon: 'success'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire('ERROR', resp.message || 'NO SE PUDO ELIMINAR.', 'error');
+                    }
+                },
+                error: function () {
+                    Swal.fire('ERROR', 'ERROR AL ELIMINAR LA SOLICITUD.', 'error');
+                }
+            });
+        });
+    }
+
+    //BOTON ELIMINAR SOLICITUD
+    $(document).on('click', '.btnEliminar', function () {
+        const rowId = $(this).data('id');
+
+        if (!rowId) return;
+
+        eliminarSolicitud(rowId);
+    });
+
+    //BOTON APROBAR SOLICITUD
+    $(document).on('click', '.btnAprobar', function () {
+        const rowId = $(this).data('id');
+
+        if (!rowId) return;
+
+        aprobarSolicitud(rowId);
+    });
+
+    //SPINNER GLOBAL
+    $(document).ajaxStart(function () {
+        $('#ajaxSpinner').removeClass('d-none');
+    });
+
+    $(document).ajaxStop(function () {
+        $('#ajaxSpinner').addClass('d-none');
+    });
+
+    //NUEVO REPUESTO - DETALLE
+    function agregarFilaNuevo() {
+
+        const fila = `
+        <tr class="fila-nuevo">
+            <td class="text-center">
+                <select class="form-select form-select-sm select-buscable">
+                    <option value="">Seleccione...</option>
+                    ${buildRepuestosOptions(repuestos)}
+                </select>
+            </td>
+            <td class="text-center"><input class="form-control form-control-sm inp-um" placeholder="UM" /></td>
+            <td class="text-center">
+                <select class="form-select form-select-sm sel-sistema">
+                    <option value="">Seleccione...</option>
+                    ${buildSistemasOptions(sistema)}
+                </select>
+            </td>
+            <td class="text-center"><input type="number" min="1" class="form-control form-control-sm inp-cant" /></td>
+            <td class="text-center"></td>
+            <td class="text-center">
+                <span class="badge badge-nuevo bg-secondary">-</span>
+                <input type="hidden" class="hid-nuevo" value="" />
+            </td>
+            <td class="text-center">
+                <span class="txt"><strong>@usuario.ToUpper()</strong></span><br>
+
+            </td>
+            <td class="text-center"></td>
+            <td class="text-center"></td>
+            <td class="text-center"><span class="badge bg-dark">P</span></td>
+            <td class="text-center">
+                <button type="button" class="btn btn-success btn-sm me-1 btn-aprobar-fila" title="Aprobar">
+                    <i class="bi bi-check-circle"></i>
+                </button>
+
+                <button class="btn btn-danger btn-sm"
+                        onclick="eliminarFilaNuevo(this)"
+                        title="Eliminar">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+        </td>
+        </tr>
+    `;
+
+        const $row = $(fila);
+        $('#tblDetalle tbody').prepend($row);
+
+        // ✅ inicializa SOLO el select nuevo
+        initSelectRepuesto($row);
+    }
+
+    $('#modalDetalle').on('shown.bs.modal', function () {
+        initSelectRepuesto($(this));
+    });
+
+    function initSelectRepuesto($ctx) {
+        const $sels = $ctx.find('.select-buscable');
+
+        $sels.each(function () {
+            if ($(this).hasClass("select2-hidden-accessible")) {
+                $(this).select2('destroy');
+            }
+        });
+
+        $sels.select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Escriba o busque Repuesto',
+            allowClear: true,
+            dropdownParent: $('#modalDetalle')
+        });
+    }
+
+    $(document).on('change', '.select-buscable', function () {
+        const $row = $(this).closest('tr');
+        const $opt = $(this).find(':selected');
+
+        const um = $opt.data('um') ?? '';
+        const nuevo = $opt.data('nuevo');
+
+        // set UM
+        $row.find('.inp-um').val(um);
+
+        // set Nuevo (si tu data-nuevo es "1"/"0")
+        if (nuevo !== undefined && nuevo !== null && nuevo !== '') {
+            $row.find('.sel-nuevo').val(String(nuevo));
+        }
+    });
+
+    function escHtml(s) {
+        return String(s ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    //Crear nuevos repuestos
+    function buildRepuestosOptions(items) {
+        if (!Array.isArray(items)) return '';
+
+        return items.map(r => `
+        <option value="${escHtml(r.Codigo)}"
+                data-um="${escHtml(r.Um)}"
+                data-nuevo="${escHtml(r.Nuevo)}">
+          ${escHtml(r.Nombre)}
+        </option>
+        `).join('');
+    }
+
+    $('.select-buscable').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Escriba o busque Repuesto',
+        allowClear: true,
+        tags: true,               // ✅ permite escribir
+        selectOnClose: true,
+        dropdownParent: $(this).closest('.card')
+    });
+
+    function pintarBadgeNuevo($row, valor) {
+        const v = String(valor ?? '').trim().toUpperCase();
+        const $badge = $row.find('.badge-nuevo');
+
+        // Limpia clases previas
+        $badge.removeClass('bg-warning text-dark bg-secondary');
+
+        if (v === '1' || v === 'SI' || v === 'S' || v === 'TRUE') {
+            $badge.text('SI').addClass('bg-warning text-dark'); // ✅ amarillo como imagen
+            $row.find('.hid-nuevo').val('1');
+        } else {
+            $badge.text('NO').addClass('bg-secondary');         // ✅ gris como imagen
+            $row.find('.hid-nuevo').val('0');
+        }
+    }
+
+    $(document).on('change', '.select-buscable', function () {
+        const $row = $(this).closest('tr');
+        const nuevo = $(this).find(':selected').data('nuevo');
+        pintarBadgeNuevo($row, nuevo);
+    });
+
+    //ELIMINAR NUEVO - DETALLE
+    function eliminarFilaNuevo(btn) {
+        $(btn).closest('tr').remove();
+    }
+
+    //
+    function buildSistemasOptions(items) {
+        if (!Array.isArray(items)) return '';
+
+        return items.map(r => `
+        <option value="${escHtml(r.Codigo)}">
+      ${escHtml(r.Nombre)}
+    </option>
+    `).join('');
+    }
+
+    //Crear nuevo detalle
+        $(document).on('click', '.btn-aprobar-fila', function () {
+            const $row = $(this).closest('tr');
+            const rowidEnc = $('#modalDetalle').data('rowid-enc');
+
+            const data = leerFila($row);
+
+            if (!data.codigo || !data.sistema || !data.cantidad) {
+                Swal.fire('FALTAN DATOS', 'Complete Repuesto, Sistema y Cantidad.', 'warning');
+                return;
+            }
+
+            // ✅ convierte a BIT (0/1)
+            data.nuevo = (String(data.nuevo).toUpperCase() === "SI") ? 1 : 0;
+            // o: data.nuevo = parseInt(data.nuevo || "0", 10);
+
+            Swal.fire({
+                title: '¿DESEA APROBAR EL REPUESTO?',
+                text: 'ESTE REPUESTO QUEDARÁ APROBADO.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'APROBAR',
+                cancelButtonText: 'CANCELAR'
+            }).then((result) => {
+
+                if (!result.isConfirmed) return;
+
+                $.ajax({
+                    url: '/Pedidos/CrearNuevoDetalle',
+                    method: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    data: JSON.stringify({
+                        rowidEnc: rowidEnc,
+                        codigo: data.codigo,
+                        nombre: data.nombre,
+                        um: data.um,
+                        sistema: data.sistema,
+                        cantidad: data.cantidad,
+                        nuevo: data.nuevo //  0/1
+                    }),
+                    success: function (resp) {
+                        if (resp && resp.ok) {
+                            Swal.fire('APROBADO', 'EL REPUESTO FUE MARCADO COMO APROBADO.', 'success');
+                            cargarDetalleActual();
+                        } else {
+                            Swal.fire('ERROR', resp?.message || 'NO SE PUDO APROBAR.', 'error');
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error(xhr.responseText);
+                        Swal.fire('ERROR', 'ERROR AL APROBAR EL REPUESTO.', 'error');
+                    }
+                });
+
+            });
+        });
+
+    //LEER CAMPOS DE FILA NUEVA
+        function leerFila($row) {
+            const $sel = $row.find('.select-buscable');
+            const $opt = $sel.find(':selected');
+
+        return {
+            codigo: $sel.val(),
+            nombre: $opt.text().trim(),
+            um: $row.find('.inp-um').val(),
+            sistema: $row.find('.sel-sistema').val(),
+            cantidad: $row.find('.inp-cant').val(),
+            nuevo: $row.find('.hid-nuevo').val() // "1"/"0" o "SI"/"NO"
+        };
+        }
+
+
+        //Funcion para cargar imagen
+        function abrirModalImagenRepuesto(codigo, nombre) {
+
+            $('#tituloImgRepuesto').text(`IMAGEN: ${codigo} - ${nombre}`);
+
+            // Estado inicial
+            $('#imgLoading').removeClass('d-none').text('Cargando imagen...');
+            $('#imgFallback').addClass('d-none');
+            $('#imgRepuesto').addClass('d-none').attr('src', '');
+
+            // Trae la URL desde tu controller
+            $.getJSON('/Pedidos/GetImagenRepuesto', { codigo: codigo })
+                .done(function (resp) {
+
+                    const modalEl = document.getElementById('modalImagenRepuesto');
+                    const modal = new bootstrap.Modal(modalEl);
+
+                    // Abrimos el modal primero (esto ayuda cuando hay modal dentro de modal)
+                    modal.show();
+
+                    // Cuando el modal ya esté visible, cargamos la imagen
+                    modalEl.addEventListener('shown.bs.modal', function handler() {
+                        modalEl.removeEventListener('shown.bs.modal', handler);
+
+                        if (!resp || !resp.ok || !resp.url) {
+                            $('#imgLoading').addClass('d-none');
+                            $('#imgFallback').removeClass('d-none');
+                            return;
+                        }
+
+                        // Handlers de carga de imagen
+                        $('#imgRepuesto')
+                            .off('load error')
+                            .on('load', function () {
+                                $('#imgLoading').addClass('d-none');
+                                $('#imgFallback').addClass('d-none');
+                                $('#imgRepuesto').removeClass('d-none');
+                            })
+                            .on('error', function () {
+                                $('#imgLoading').addClass('d-none');
+                                $('#imgRepuesto').addClass('d-none');
+                                $('#imgFallback').removeClass('d-none');
+                            });
+
+                        // Cache-buster
+                        const urlFinal = resp.url + (resp.url.includes('?') ? '&' : '?') + 't=' + Date.now();
+
+                        // Cargar
+                        $('#imgRepuesto').attr('src', urlFinal);
+                    });
+
+                })
+                .fail(function (xhr) {
+                    console.error(xhr.responseText);
+
+                    $('#imgLoading').addClass('d-none');
+                    $('#imgFallback').removeClass('d-none');
+
+                    new bootstrap.Modal(document.getElementById('modalImagenRepuesto')).show();
+                });
+        }
+
+        $(document).on('click', '.lnk-img-repuesto', function () {
+            const codigo = $(this).data('codigo');
+            const nombre = $(this).data('nombre');
+            abrirModalImagenRepuesto(codigo, nombre);
+        });
+
+    const coOriginal = $('#coModel').val();
+
+    //const table = $('#tblPedidos').DataTable({
+    //    scrollX: true,
+    //    scrollCollapse: true,
+    //    autoWidth: false,
+    //    responsive: false
+    //});
+
+</script>
+
+
